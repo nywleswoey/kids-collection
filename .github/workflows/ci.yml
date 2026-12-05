@@ -226,9 +226,9 @@ jobs:
 
       # Baselined: eslint-suppressions.json and knip-baseline.json record the
       # findings that existed when this gate landed, and only a new one fails.
-      # After removing dead code or fixing a suppressed violation, refresh the
-      # file with `pnpm knip:baseline` or `pnpm lint:baseline` so the removed
-      # finding cannot come back unnoticed.
+      # A recorded finding that no longer occurs fails too, so after removing
+      # dead code or fixing a suppressed violation, refresh the file with
+      # `pnpm knip:baseline` or `pnpm lint:baseline`.
       - name: Lint (ESLint, type-checked rules)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm lint

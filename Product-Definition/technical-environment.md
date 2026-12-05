@@ -515,8 +515,9 @@ type-checked typescript-eslint rules over the whole project, and knip reports un
 dependencies. Neither was clean when it landed (332 lint errors, 62 knip findings), so each records
 today's findings once — `eslint-suppressions.json` and `knip-baseline.json` — and fails only on a
 finding that is not recorded. knip has no baseline of its own, so `scripts/lint/knip-baseline.mjs`
-keys each finding by category, file and name, not line. After removing dead code or fixing a recorded
-violation, run `pnpm lint:baseline` or `pnpm knip:baseline` to shrink the baseline. `next build` runs no
+keys each finding by category, file and name, not line. A recorded finding that no longer occurs fails
+the gate until the baseline is refreshed, so after removing dead code or fixing a recorded violation, run
+`pnpm lint:baseline` or `pnpm knip:baseline`. `next build` runs no
 ESLint pass (`next.config.ts`), because that pass reads no suppressions file and would fail on every
 recorded finding.
 

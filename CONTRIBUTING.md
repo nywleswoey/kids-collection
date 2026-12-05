@@ -54,9 +54,9 @@ the comment block in `vitest.config.ts` for why.
 and dependencies) run in `fast-gate`. Both are baselined: they fail only on a
 finding that is not recorded in `eslint-suppressions.json` or `knip-baseline.json`.
 Do not add a finding to either file to make a change pass. Fix the new violation,
-or, for an intentional exception, suppress it at the line with a reason. After
-removing a recorded finding, run `pnpm lint:baseline` or `pnpm knip:baseline` so
-the file shrinks with it.
+or, for an intentional exception, suppress it at the line with a reason. A recorded finding
+that no longer occurs fails the gate too, until its file is refreshed: after
+removing one, run `pnpm lint:baseline` or `pnpm knip:baseline`.
 
 ## Migrations
 

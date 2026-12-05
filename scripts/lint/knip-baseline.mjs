@@ -1,4 +1,6 @@
-// Fails only on knip findings that are not recorded in knip-baseline.json.
+// Fails on knip findings that are not recorded in knip-baseline.json, and on
+// recorded findings that no longer occur, so the baseline shrinks with the code
+// the way ESLint's suppressions file does.
 //
 // knip has no baseline of its own, so the findings that existed when the gate
 // landed are written to that file once. A finding is keyed by category, file and
@@ -48,9 +50,14 @@ if (process.argv.includes("--update")) {
 
 const baseline = new Set(JSON.parse(readFileSync(BASELINE, "utf8")));
 const fresh = [...current].filter((key) => !baseline.has(key));
+const stale = [...baseline].filter((key) => !current.has(key));
 if (fresh.length > 0) {
   console.error(`knip: ${fresh.length} new finding(s) not in ${BASELINE}:`);
   for (const key of fresh) console.error(`  ${key}`);
-  process.exit(1);
 }
+if (stale.length > 0) {
+  console.error(`knip: ${stale.length} recorded finding(s) no longer occur; run pnpm knip:baseline:`);
+  for (const key of stale) console.error(`  ${key}`);
+}
+if (fresh.length > 0 || stale.length > 0) process.exit(1);
 console.log(`knip: no new findings (${current.size} recorded in ${BASELINE})`);
