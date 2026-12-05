@@ -14,6 +14,7 @@ text; read that first.
 | `pnpm pokemon-anim` | `pokemon-anim/` | Local, no-AI animation for Pokémon region cards. |
 | `pnpm reconcile [--fix [--yes]]` | `reconcile/` | Audit broken sets in the live DB. Read-only until `--yes`. |
 | `pnpm backup:verify`, nightly `backup.yml` | `backup/` | Restore-drill row-count checks and the migration gate. Must stay `node:`-only (runs under plain `node`). |
+| `pnpm knip`, `pnpm knip:baseline` | `lint/` | The knip gate: fails only on dead code not recorded in `knip-baseline.json`. `--update` rewrites that file. |
 
 Procedure for a new theme: `docs/NEW-THEME-RUNBOOK.md`. How the lanes are
 built: `docs/IMAGE-PIPELINE.md`.

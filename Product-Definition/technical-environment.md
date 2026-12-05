@@ -434,19 +434,21 @@ service, and a fake has no cascades to get wrong. The `seed --sync` pruners now 
 | Adapter contract | Shared conformance specs in `tests/contracts/`: the store specs run against the in-memory fake **and** the pg adapter; the `ImageProvider` spec runs against every provider (fixtures in `pnpm test`, live endpoints in `pnpm test:providers`) |
 | Live provider (opt-in, not in CI) | Vitest with `vitest.live.config.ts` (`pnpm test:providers`) against the real image endpoints; `retry: 0`, 180s timeout, serial |
 | Type checking | `tsc --noEmit` (`pnpm typecheck`) — with `allowJs: false`, so untyped source cannot slip in |
+| Lint and dead code | `eslint .` (`pnpm lint`) with type-checked typescript-eslint rules, and `knip` (`pnpm knip`); both baselined (see *CI/CD Gates*) |
 | Local DB lifecycle | `pnpm pg:up` / `pnpm pg:down` (docker compose; applies all migrations in order) |
 
 ### CI/CD Gates
 
 **Required gates before merge**: `typecheck` + unit/PBT tests + `build` + integration tests
 (`pnpm test:pg`) — **all four on every pull request**, no path filtering. No code review (single
-developer). No security scanning. No lint (see below).
+developer). No security scanning. Lint and dead-code checks run in `fast-gate` against baselines (see below).
 
 **Enforcement status — enforced since 2026-08-09.** `.github/workflows/ci.yml` supplies the checks and
 **branch protection on `main` makes them binding**.
 
 - **The workflow**: two jobs on `pull_request` and on `push: main`. **`fast-gate`** runs `typecheck`,
-  `pnpm test` and `build` (**54–103s, mean 71**); **`pg-gate`** runs `pnpm pg:up` and `pnpm test:pg`
+  `pnpm lint`, `pnpm knip`, `pnpm test` and `build` (**54–103s, mean 71**, measured before lint and knip
+  joined it); **`pg-gate`** runs `pnpm pg:up` and `pnpm test:pg`
   against the Docker containers (**103–166s, mean 142**, and therefore the PR's critical path) — both
   measured over all 16 successful runs of the current configuration, and both varying that widely on an
   unchanged tree purely from runner variation, so use the mean and expect the tail. Two jobs rather than one because `pg-gate`
@@ -508,12 +510,16 @@ the "something was checked" lie this document is trying to stop. The blanket rul
 removes the question entirely. The containers are the same `pnpm pg:up` a developer runs, on Postgres 17
 matching production's major (see *Test Types*).
 
-**Lint is deliberately absent, and this is a decision rather than an oversight.** `next lint` is
-deprecated and the repo's `lint` script — which hung on an interactive setup prompt — has been removed
-rather than wired into CI. Adopting ESLint properly means adding a config and a dependency and then
-fixing an unknown violation count across 25 increments; lint is not one of the four gates this document
-declares, and blocking the enforcement work behind an unbounded cleanup would have been a second effort
-wearing this one's clothes. Revisit as its own piece of work if it is ever wanted.
+**Lint and dead code are gates, baselined rather than cleaned first.** ESLint (`eslint.config.mjs`) runs
+type-checked typescript-eslint rules over the whole project, and knip reports unused files, exports and
+dependencies. Neither was clean when it landed (332 lint errors, 62 knip findings), so each records
+today's findings once — `eslint-suppressions.json` and `knip-baseline.json` — and fails only on a
+finding that is not recorded. knip has no baseline of its own, so `scripts/lint/knip-baseline.mjs`
+keys each finding by category, file and name, not line. A recorded finding that no longer occurs fails
+the gate until the baseline is refreshed, so after removing dead code or fixing a recorded violation, run
+`pnpm lint:baseline` or `pnpm knip:baseline`. `next build` runs no
+ESLint pass (`next.config.ts`), because that pass reads no suppressions file and would fail on every
+recorded finding.
 
 > ✅ **Why this mattered**: Property-Based Testing is a **blocking** constraint carried from the Business
 > role, and it used to be enforced only by developer discipline. It is now enforced by mechanism:
