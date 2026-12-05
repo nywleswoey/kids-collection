@@ -224,6 +224,19 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm typecheck
 
+      # Baselined: eslint-suppressions.json and knip-baseline.json record the
+      # findings that existed when this gate landed, and only a new one fails.
+      # After removing dead code or fixing a suppressed violation, refresh the
+      # file with `pnpm knip:baseline` or `pnpm lint:baseline` so the removed
+      # finding cannot come back unnoticed.
+      - name: Lint (ESLint, type-checked rules)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm lint
+
+      - name: Dead code (knip)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm knip
+
       # Every `tests/**/*.test.ts`; the property-based ones are `*.pbt.test.ts`.
       # No counts here, on purpose: they were hand-copied, drifted on nearly every
       # test commit, and could not catch a property in a misnamed file (#132).
