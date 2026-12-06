@@ -16,7 +16,7 @@ import type { ManualBriefEntry } from "@/seed/manual-brief";
 import { isImageFile } from "./downloads";
 import { destFileName } from "./naming";
 
-export const DEFAULT_AUTO_TIMEOUT_MS = 4 * 60 * 1000;
+const DEFAULT_AUTO_TIMEOUT_MS = 4 * 60 * 1000;
 
 /**
  * The prompt sent to `grok -p`: the card's exact prompt (unchanged, so the

@@ -18,7 +18,7 @@ export function claudeCliAvailable(): boolean {
   return error?.code !== "ENOENT";
 }
 
-export function runClaudeHeadless(prompt: string, timeoutMs: number): RunJudgeResult {
+function runClaudeHeadless(prompt: string, timeoutMs: number): RunJudgeResult {
   const result = spawnSync(
     "claude",
     ["-p", prompt, "--output-format", "json", "--allowedTools", "Read", "--permission-mode", "dontAsk"],

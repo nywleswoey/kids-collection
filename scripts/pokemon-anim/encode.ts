@@ -18,7 +18,7 @@ export interface EncodeResult {
 }
 
 /** True when an executable can be spawned at all (not ENOENT). */
-export function executableAvailable(cmd: string): boolean {
+function executableAvailable(cmd: string): boolean {
   const { error }: { error?: NodeJS.ErrnoException } = spawnSync(cmd, ["-version"], { encoding: "utf8" });
   return error?.code !== "ENOENT";
 }

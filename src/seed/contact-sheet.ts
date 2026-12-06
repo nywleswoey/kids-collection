@@ -78,7 +78,7 @@ const RARITY_ORDER: Record<string, number> = Object.fromEntries(
   [...RARITIES].reverse().map((r, i) => [r, i]),
 );
 
-export interface SheetCard {
+interface SheetCard {
   name: string;
   rarity: string;
   eduText: string;
@@ -92,7 +92,7 @@ export interface SheetTheme {
   cards: readonly SheetCard[];
 }
 
-export interface SheetCandidate {
+interface SheetCandidate {
   providerId: string;
   fileName: string;
   present: boolean;
@@ -107,7 +107,7 @@ export interface SheetCandidate {
   notDrawn: boolean;
 }
 
-export interface SheetRow {
+interface SheetRow {
   name: string;
   rarity: string;
   eduText: string;

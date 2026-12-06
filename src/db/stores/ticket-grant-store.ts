@@ -1,7 +1,7 @@
 import type { BalanceColumn } from "./child-store";
 import type { TicketGrantRow } from "@/db/schema";
 
-export type TicketGrantSource = "admin" | "sacrifice";
+type TicketGrantSource = "admin" | "sacrifice";
 
 /**
  * TicketGrantStore — the persistence port for `ticket_grants`, the

@@ -7,7 +7,7 @@ export type ArchivedChildRow = ChildRow & { archivedAt: Date };
 
 /** The mutable fields of a child profile (name + avatar); balances are managed
  *  separately by ChildStore. */
-export interface ProfileInput {
+interface ProfileInput {
   name: string;
   avatar: string;
 }

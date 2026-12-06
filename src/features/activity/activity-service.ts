@@ -255,5 +255,3 @@ export function makeActivityService({
 
   return { getActivityLog };
 }
-
-export type ActivityService = ReturnType<typeof makeActivityService>;

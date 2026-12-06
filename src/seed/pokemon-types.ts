@@ -637,7 +637,7 @@ export function backgroundForType(type: string): { center: string; edge: string 
  * colour on something as small as `pnpm pokemon-anim`'s sparkles. Same
  * coverage and `normal` fallback as `TYPE_BACKGROUND_PALETTE`.
  */
-export const TYPE_ACCENT_COLORS: Readonly<Record<string, string>> = {
+const TYPE_ACCENT_COLORS: Readonly<Record<string, string>> = {
   normal: "#a8a878",
   fire: "#f08030",
   water: "#6890f0",

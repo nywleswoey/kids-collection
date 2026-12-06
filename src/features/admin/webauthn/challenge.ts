@@ -27,7 +27,7 @@ export const CHALLENGE_TTL_MS = 60_000;
 /** A challenge minted for authentication is not valid for enrolment, or vice versa. */
 export type ChallengePurpose = "auth" | "enrol";
 
-export interface ChallengePayload extends SignedPayload {
+interface ChallengePayload extends SignedPayload {
   /** base64url challenge bytes handed to the authenticator. */
   ch: string;
   pur: ChallengePurpose;
@@ -36,7 +36,7 @@ export interface ChallengePayload extends SignedPayload {
 }
 
 /** Type guard: true iff `p` is a validly-shaped `ChallengePayload` object. */
-export function isChallengePayload(p: unknown): p is ChallengePayload {
+function isChallengePayload(p: unknown): p is ChallengePayload {
   const c = p as ChallengePayload;
   return (
     typeof c?.exp === "number" &&

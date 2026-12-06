@@ -9,7 +9,7 @@
 import { startMusic, stopMusic } from "./MusicEngine";
 
 /** Path to the background music audio file (falls back to synth if unavailable). */
-export const BGM_SRC = "/bgm/playful-loop.mp3";
+const BGM_SRC = "/bgm/playful-loop.mp3";
 
 let el: HTMLAudioElement | null = null;
 let wantOn = false;

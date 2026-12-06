@@ -79,7 +79,7 @@ export async function listCards(themeId?: string): Promise<Card[]> {
   return rows.map(toCard);
 }
 
-export async function getCard(id: string): Promise<Card | null> {
+async function getCard(id: string): Promise<Card | null> {
   const row = await db.query.cards.findFirst({ where: eq(cards.id, id) });
   return row ? toCard(row) : null;
 }

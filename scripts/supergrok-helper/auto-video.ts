@@ -19,7 +19,7 @@ import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { VideoEntry } from "./video-plan";
 
-export const DEFAULT_AUTO_VIDEO_TIMEOUT_MS = 4 * 60 * 1000;
+const DEFAULT_AUTO_VIDEO_TIMEOUT_MS = 4 * 60 * 1000;
 
 /**
  * The prompt sent to `grok -p`: proven wording from the captain's real

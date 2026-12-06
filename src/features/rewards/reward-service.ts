@@ -128,5 +128,3 @@ export function makeRewardService({ collections, rewards, catalog }: RewardDeps)
 
   return { grantCompletionRewards, getPendingRewards, markRewardsShown };
 }
-
-export type RewardService = ReturnType<typeof makeRewardService>;

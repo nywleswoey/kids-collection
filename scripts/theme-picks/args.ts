@@ -15,7 +15,7 @@ export class ThemePicksArgsError extends Error {
   }
 }
 
-export interface ThemePicksUse {
+interface ThemePicksUse {
   cardName: string;
   /** Not yet alias-resolved or validated — the caller does both against the registry. */
   providerRaw: string;

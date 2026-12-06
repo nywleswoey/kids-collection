@@ -20,7 +20,7 @@ export interface JudgeThemeDeps {
 }
 
 /** Absolute path of one provider's candidate for one card. */
-export function reviewPath(
+function reviewPath(
   reviewDir: string,
   themeName: string,
   card: Pick<SeedCard, "name" | "imagePrompt">,

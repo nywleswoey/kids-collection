@@ -22,7 +22,7 @@ export function isPullRequestId(value: unknown): value is string {
   return typeof value === "string" && REQUEST_ID_RE.test(value);
 }
 
-export function pendingRequestKey(childId: string): string {
+function pendingRequestKey(childId: string): string {
   return `pull:pending:${childId}`;
 }
 
@@ -48,7 +48,7 @@ export function clearPendingRequestId(childId: string): void {
  * thing to each), so a stuck single pull's id must never be reused as a
  * pack's `requestId` — or vice versa — just because they share a childId.
  */
-export function pendingPackRequestKey(childId: string): string {
+function pendingPackRequestKey(childId: string): string {
   return `pull:pending:pack:${childId}`;
 }
 
