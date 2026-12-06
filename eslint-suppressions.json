@@ -1,9 +1,4 @@
 {
-  ".claude/aidlc-common/scripts/process-checker.cjs": {
-    "@typescript-eslint/no-require-imports": {
-      "count": 1
-    }
-  },
   "app/global-error.tsx": {
     "react-hooks/set-state-in-effect": {
       "count": 1
