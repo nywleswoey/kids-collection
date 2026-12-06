@@ -185,7 +185,7 @@ describe("pool-reads — the queries --sync's completeness check depends on (D1)
           ],
         },
       ],
-    } as SeedFile;
+    };
 
     const shortfalls = comparePoolShape(seed, shape);
     expect(shortfalls).toEqual([

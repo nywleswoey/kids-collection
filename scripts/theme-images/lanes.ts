@@ -29,7 +29,7 @@ export async function runLanes(lanes: readonly LaneSpec[]): Promise<LaneOutcome[
     result.status === "fulfilled"
       ? result.value
       : {
-          id: lanes[i]!.id,
+          id: lanes[i].id,
           ok: false,
           detail: result.reason instanceof Error ? result.reason.message : String(result.reason),
         },

@@ -25,13 +25,13 @@ function candidates(): JudgeCandidate[] {
 describe("candidateCacheKey", () => {
   it("is order-independent", () => {
     const [a, b] = candidates();
-    expect(candidateCacheKey([a!, b!])).toBe(candidateCacheKey([b!, a!]));
+    expect(candidateCacheKey([a, b])).toBe(candidateCacheKey([b, a]));
   });
 
   it("changes when a candidate's bytes change", () => {
     const [a, b] = candidates();
-    const key1 = candidateCacheKey([a!, b!]);
-    const key2 = candidateCacheKey([{ ...a!, bytes: new TextEncoder().encode("different") }, b!]);
+    const key1 = candidateCacheKey([a, b]);
+    const key2 = candidateCacheKey([{ ...a, bytes: new TextEncoder().encode("different") }, b]);
     expect(key1).not.toBe(key2);
   });
 });
@@ -132,7 +132,7 @@ describe("judgeCard", () => {
     const outcome = judgeCard({
       cardName: "X",
       imagePrompt: "p",
-      candidates: [a!],
+      candidates: [a],
       cache: {},
       runJudge: () => {
         called = true;
@@ -199,7 +199,7 @@ describe("judgeCard", () => {
     const outcome = judgeCard({
       cardName: "X",
       imagePrompt: "p",
-      candidates: [a!, b!],
+      candidates: [a, b],
       cache,
       runJudge: () => ({
         ok: true,
@@ -209,7 +209,7 @@ describe("judgeCard", () => {
       now: () => "2026-01-01T00:00:00.000Z",
     });
     expect(outcome).toEqual({ status: "judged", winner: "cloudflare-sdxl", reason: "sharper lines" });
-    const key = candidateCacheKey([a!, b!]);
+    const key = candidateCacheKey([a, b]);
     expect(cache[key]).toEqual({
       winner: "cloudflare-sdxl",
       reason: "sharper lines",
@@ -219,13 +219,13 @@ describe("judgeCard", () => {
 
   it("returns the cached verdict and never calls the judge again", () => {
     const [a, b] = candidates();
-    const key = candidateCacheKey([a!, b!]);
+    const key = candidateCacheKey([a, b]);
     const cache: JudgeCache = { [key]: { winner: "supergrok-manual", reason: "nicer colors", judgedAt: "x" } };
     let called = false;
     const outcome = judgeCard({
       cardName: "X",
       imagePrompt: "p",
-      candidates: [a!, b!],
+      candidates: [a, b],
       cache,
       runJudge: () => {
         called = true;

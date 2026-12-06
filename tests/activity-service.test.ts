@@ -60,7 +60,7 @@ function stubOfferClaims(rows: Array<{ jti: string; outcome: unknown; createdAt:
       throw new Error("unused in this test");
     },
     completedForChild: async () => rows,
-  } as unknown as OfferClaimStore;
+  };
 }
 
 function stubRewards(rows: RewardHistoryRow[]): RewardStore {
@@ -72,7 +72,7 @@ function stubRewards(rows: RewardHistoryRow[]): RewardStore {
     listPending: unused,
     markShown: unused,
     historyForChild: async () => rows,
-  } as unknown as RewardStore;
+  };
 }
 
 function stubQuiz(rows: QuizCompletionRow[]): QuizStore {
@@ -85,7 +85,7 @@ function stubQuiz(rows: QuizCompletionRow[]): QuizStore {
     seenQuestionIds: unused,
     markQuestionsSeen: unused,
     recentCompletions: async () => rows,
-  } as unknown as QuizStore;
+  };
 }
 
 function quizRow(partial: Partial<QuizCompletionRow>): QuizCompletionRow {

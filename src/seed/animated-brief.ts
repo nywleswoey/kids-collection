@@ -62,7 +62,7 @@ export function findAnimatedDropFile(
   const suffix = `-${hash}-${providerId}.webp`.toLowerCase();
   const hits = fileNames.filter((name) => name.toLowerCase().endsWith(suffix));
   if (hits.length === 0) return { kind: "none", hash };
-  if (hits.length === 1) return { kind: "one", fileName: hits[0]! };
+  if (hits.length === 1) return { kind: "one", fileName: hits[0] };
   return { kind: "many", fileNames: [...hits].sort() };
 }
 

@@ -261,7 +261,7 @@ describe("pokeapiOfficialArtwork().generate()", () => {
     // SVG rasterisation rounds slightly, so this tolerates that, not the type.
     const expectedEdge = [0xff, 0xb0, 0xd0];
     for (let i = 0; i < 3; i++) {
-      expect(Math.abs(corner[i]! - expectedEdge[i]!)).toBeLessThanOrEqual(4);
+      expect(Math.abs(corner[i] - expectedEdge[i])).toBeLessThanOrEqual(4);
     }
     expect(info.width).toBe(768);
     expect(info.height).toBe(768);
@@ -288,7 +288,7 @@ describe("pokeapiOfficialArtwork().generate()", () => {
     const cornerFarIdx = (20 * info.width + 20) * channels;
     const cornerFar = [data[cornerFarIdx], data[cornerFarIdx + 1], data[cornerFarIdx + 2]];
     for (let i = 0; i < 3; i++) {
-      expect(Math.abs(cornerFar[i]! - topLeft[i]!)).toBeLessThanOrEqual(10);
+      expect(Math.abs(cornerFar[i] - topLeft[i])).toBeLessThanOrEqual(10);
     }
   });
 
@@ -367,7 +367,7 @@ describe("pokeapiOfficialArtwork through the bake-off", () => {
       abandoned: false,
     });
     expect(saved).toHaveLength(1);
-    expect(readImageSize(saved[0]!.bytes)).toMatchObject({
+    expect(readImageSize(saved[0].bytes)).toMatchObject({
       width: 768,
       height: 768,
       format: "png",

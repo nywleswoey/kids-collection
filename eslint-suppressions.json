@@ -19,32 +19,14 @@
       "count": 1
     }
   },
-  "scripts/pokemon-anim/encode.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
   "scripts/seed/index.ts": {
     "@typescript-eslint/switch-exhaustiveness-check": {
       "count": 1
     }
   },
   "scripts/supergrok-helper/index.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 4
-    },
     "@typescript-eslint/require-await": {
       "count": 2
-    }
-  },
-  "scripts/theme-images/judge-runner.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
-    }
-  },
-  "scripts/theme-images/lanes.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
     }
   },
   "src/db/stores/child-store.fake.ts": {
@@ -155,11 +137,6 @@
       "count": 2
     }
   },
-  "src/lib/avatars.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
   "src/lib/form.ts": {
     "@typescript-eslint/no-base-to-string": {
       "count": 1
@@ -170,33 +147,12 @@
       "count": 1
     }
   },
-  "src/seed/animated-brief.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
-  "src/seed/bake-off.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
   "src/seed/cards-json-edit.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 7
-    },
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
     }
   },
-  "src/seed/completeness.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
   "src/seed/judge.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-argument": {
       "count": 1
     },
@@ -207,16 +163,6 @@
       "count": 7
     }
   },
-  "src/seed/manual-brief.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
-  "src/seed/pokemon-types.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
-    }
-  },
   "src/seed/pool-reads.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
@@ -224,16 +170,6 @@
   },
   "src/seed/providers/fake.ts": {
     "@typescript-eslint/require-await": {
-      "count": 1
-    }
-  },
-  "src/seed/seed-schema.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
-  "src/seed/theme-picks.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
       "count": 1
     }
   },
@@ -270,18 +206,8 @@
       "count": 1
     }
   },
-  "tests-live/providers.live.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
   "tests-pg/activity-log.pg.test.ts": {
     "@typescript-eslint/require-await": {
-      "count": 1
-    }
-  },
-  "tests-pg/blast-radius.pg.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
       "count": 1
     }
   },
@@ -295,15 +221,7 @@
       "count": 4
     }
   },
-  "tests-pg/seed-sync.pg.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
   "tests/activity-service.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 3
-    },
     "@typescript-eslint/require-await": {
       "count": 16
     }
@@ -318,23 +236,12 @@
       "count": 7
     }
   },
-  "tests/binder-place.pbt.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
-    }
-  },
   "tests/binder-service.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 6
-    },
     "@typescript-eslint/require-await": {
       "count": 3
     }
   },
   "tests/blank-audit.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
-    },
     "@typescript-eslint/require-await": {
       "count": 5
     }
@@ -342,11 +249,6 @@
   "tests/blob-budget.test.ts": {
     "@typescript-eslint/require-await": {
       "count": 1
-    }
-  },
-  "tests/card-order.pbt.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 5
     }
   },
   "tests/cards-json-edit.test.ts": {
@@ -357,16 +259,6 @@
       "count": 7
     }
   },
-  "tests/catalog.pbt.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 6
-    }
-  },
-  "tests/completeness.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
   "tests/contracts/image-provider-contract.ts": {
     "@typescript-eslint/unbound-method": {
       "count": 9
@@ -375,11 +267,6 @@
   "tests/delete-path.pbt.test.ts": {
     "@typescript-eslint/require-await": {
       "count": 5
-    }
-  },
-  "tests/franchise.pbt.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 9
     }
   },
   "tests/image-provider.test.ts": {
@@ -401,39 +288,16 @@
       "count": 1
     }
   },
-  "tests/judge.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 17
-    }
-  },
   "tests/pokeapi-official-artwork.test.ts": {
     "@typescript-eslint/no-base-to-string": {
       "count": 1
     },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 5
-    },
     "@typescript-eslint/require-await": {
       "count": 2
-    }
-  },
-  "tests/pokemon-anim-frames.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 3
     }
   },
   "tests/pokemon-anim-generate.test.ts": {
     "@typescript-eslint/require-await": {
-      "count": 1
-    }
-  },
-  "tests/pokemon-anim-plan.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
-    }
-  },
-  "tests/pool.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
       "count": 1
     }
   },
@@ -448,19 +312,9 @@
       "count": 2
     }
   },
-  "tests/publish-plan.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
   "tests/pull-service.test.ts": {
     "@typescript-eslint/require-await": {
       "count": 4
-    }
-  },
-  "tests/quiz-fraction-gen.pbt.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
     }
   },
   "tests/quiz-service.test.ts": {
@@ -487,31 +341,8 @@
     }
   },
   "tests/seed-rules.pbt.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
-    },
     "@typescript-eslint/unbound-method": {
       "count": 1
-    }
-  },
-  "tests/supergrok-helper-plan.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 7
-    }
-  },
-  "tests/supergrok-helper-video-plan.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
-    }
-  },
-  "tests/supergrok-manual.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 8
-    }
-  },
-  "tests/theme-images-judge-theme.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 5
     }
   },
   "tests/theme-images-lanes.test.ts": {
@@ -525,9 +356,6 @@
     }
   },
   "tests/url-check.test.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
-    },
     "@typescript-eslint/require-await": {
       "count": 1
     }

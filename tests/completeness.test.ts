@@ -18,7 +18,7 @@ const theme = (name: string, counts: Partial<Record<Rarity, number>>) => ({
 });
 
 const seed = (...themes: ReturnType<typeof theme>[]): SeedFile =>
-  ({ themes }) as SeedFile;
+  ({ themes });
 
 const publishedFrom = (file: SeedFile): PublishedCount[] =>
   file.themes.flatMap((t) =>

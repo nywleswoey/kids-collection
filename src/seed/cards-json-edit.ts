@@ -51,7 +51,7 @@ interface JMember {
 }
 
 function skipWs(text: string, i: number): number {
-  while (i < text.length && /\s/.test(text[i]!)) i++;
+  while (i < text.length && /\s/.test(text[i])) i++;
   return i;
 }
 
@@ -80,7 +80,7 @@ function parseValue(text: string, i: number): JNode {
   if (c === "[") return parseArray(text, i);
   if (c === '"') return parseString(text, i);
   let j = i;
-  while (j < text.length && !",}] \n\r\t".includes(text[j]!)) j++;
+  while (j < text.length && !",}] \n\r\t".includes(text[j])) j++;
   return { type: "other", start: i, end: j };
 }
 
@@ -241,16 +241,16 @@ function setStringMember(
 ): Edit | undefined {
   const idx = obj.members.findIndex((m) => m.key === key);
   if (idx !== -1) {
-    const existing = obj.members[idx]!;
+    const existing = obj.members[idx];
     if (value !== undefined) {
       return { start: existing.valueNode.start, end: existing.valueNode.end, text: JSON.stringify(value) };
     }
     const n = obj.members.length;
     if (idx === n - 1) {
-      return { start: obj.commas[idx - 1]!, end: existing.valueNode.end, text: "" };
+      return { start: obj.commas[idx - 1], end: existing.valueNode.end, text: "" };
     }
-    const start = idx === 0 ? obj.start + 1 : obj.commas[idx - 1]! + 1;
-    const end = obj.commas[idx]! + 1;
+    const start = idx === 0 ? obj.start + 1 : obj.commas[idx - 1] + 1;
+    const end = obj.commas[idx] + 1;
     return { start, end, text: "" };
   }
 
@@ -269,7 +269,7 @@ function setStringMember(
     };
   }
 
-  const commaPos = obj.commas[anchorIdx]!;
+  const commaPos = obj.commas[anchorIdx];
   return {
     start: commaPos + 1,
     end: commaPos + 1,

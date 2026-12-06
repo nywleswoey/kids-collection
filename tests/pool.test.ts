@@ -21,7 +21,7 @@ function validTheme(name = "Animals", cardPrefix = name) {
   const cards = RARITIES.flatMap((rarity) =>
     Array.from({ length: RARITY_PYRAMID[rarity] }, (_, i) => ({
       name: `${cardPrefix} ${rarity} ${i}`,
-      rarity: rarity as string,
+      rarity,
       eduText: `A true fact about ${cardPrefix} ${rarity} ${i}.`,
       imagePrompt: `a ${cardPrefix}`,
       sourceUrl: `https://example.com/${rarity}/${i}`,
@@ -39,7 +39,8 @@ describe("loader / seed validation (U3-BR1/BR2)", () => {
 
   it("rejects invalid rarity", () => {
     const file = validFile();
-    file.themes[0].cards[0].rarity = "mythic";
+    const card: { rarity: string } = file.themes[0].cards[0];
+    card.rarity = "mythic";
     expect(() => parseSeed(file)).toThrow();
   });
 

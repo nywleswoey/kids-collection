@@ -56,7 +56,7 @@ describe("published blank-frame audit (#78)", () => {
       fetchImpl: async (_url, init) =>
         init?.method === "HEAD"
           ? new Response(null, { status: 405 })
-          : new Response(new Uint8Array(1_800) as unknown as BodyInit, { status: 200 }),
+          : new Response(new Uint8Array(1_800), { status: 200 }),
     });
     expect(report.unreadable).toEqual([]);
     expect(report.suspects).toHaveLength(1);
@@ -69,7 +69,7 @@ describe("published blank-frame audit (#78)", () => {
       fetchImpl: async (_url, init) => {
         if (init?.method === "HEAD") return new Response(null, { status: 200 });
         gets++;
-        return new Response(new Uint8Array(1_800) as unknown as BodyInit, { status: 200 });
+        return new Response(new Uint8Array(1_800), { status: 200 });
       },
     });
     expect(gets).toBe(1);

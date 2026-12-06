@@ -13,7 +13,7 @@ export const AVATAR_PRESETS = [
 export type AvatarKey = (typeof AVATAR_PRESETS)[number]["key"];
 
 /** Array of all valid avatar keys. */
-export const AVATAR_KEYS = AVATAR_PRESETS.map((a) => a.key) as AvatarKey[];
+export const AVATAR_KEYS: AvatarKey[] = AVATAR_PRESETS.map((a) => a.key);
 
 /** Get the emoji for a given avatar key, defaulting to "❓" if not found. */
 export function avatarEmoji(key: string): string {

@@ -64,7 +64,7 @@ const themeArb = (i: number) =>
       name: `Theme ${i}`,
       cards: rarities.map((rarity, j) => ({
         name: `t${i}c${j}`,
-        rarity: rarity as string,
+        rarity,
         eduText: texts[j],
         imagePrompt: `subject ${i}-${j}`,
         sourceUrl: `https://example.com/${i}/${j}`,
@@ -75,7 +75,7 @@ const seedFileArb = (min = 1, max = 3) =>
   fc
     .integer({ min, max })
     .chain((n) => fc.tuple(...Array.from({ length: n }, (_, i) => themeArb(i))))
-    .map((themes) => ({ themes: themes as Theme[] }));
+    .map((themes) => ({ themes }));
 
 /** Index of some theme / some card inside a generated file. */
 const pickArb = fc.nat({ max: 0xffff });

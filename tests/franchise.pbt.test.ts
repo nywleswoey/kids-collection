@@ -75,9 +75,9 @@ describe("groupFranchises (#140's revisit)", () => {
     const grouped = groupFranchises(sections);
 
     expect(grouped).toHaveLength(3); // animals, [kanto+johto], superheroes
-    expect(isFranchiseGroup(grouped[0]!)).toBe(false);
-    expect(isFranchiseGroup(grouped[1]!)).toBe(true);
-    expect(isFranchiseGroup(grouped[2]!)).toBe(false);
+    expect(isFranchiseGroup(grouped[0])).toBe(false);
+    expect(isFranchiseGroup(grouped[1])).toBe(true);
+    expect(isFranchiseGroup(grouped[2])).toBe(false);
     const group = grouped[1];
     if (isFranchiseGroup(group)) {
       expect(group.key).toBe("pokemon");
@@ -146,9 +146,9 @@ describe("groupThemesByFranchise (pull screen's 'More galaxies' picker, #kcpullg
     const grouped = groupThemesByFranchise(themes);
 
     expect(grouped).toHaveLength(3);
-    expect(isThemeFranchiseGroup(grouped[0]!)).toBe(false);
-    expect(isThemeFranchiseGroup(grouped[1]!)).toBe(true);
-    expect(isThemeFranchiseGroup(grouped[2]!)).toBe(false);
+    expect(isThemeFranchiseGroup(grouped[0])).toBe(false);
+    expect(isThemeFranchiseGroup(grouped[1])).toBe(true);
+    expect(isThemeFranchiseGroup(grouped[2])).toBe(false);
     const group = grouped[1];
     if (isThemeFranchiseGroup(group)) {
       expect(group.key).toBe("pokemon");
@@ -290,8 +290,8 @@ describe("franchiseKeysIn / franchiseByKey / franchisePlaceForTheme", () => {
   });
 
   it("gives a franchise theme's own back target, and null for a theme with none", () => {
-    expect(franchisePlaceForTheme(sections[1]!.theme)).toEqual({ kind: "franchise", key: "pokemon" });
-    expect(franchisePlaceForTheme(sections[0]!.theme)).toBeNull();
+    expect(franchisePlaceForTheme(sections[1].theme)).toEqual({ kind: "franchise", key: "pokemon" });
+    expect(franchisePlaceForTheme(sections[0].theme)).toBeNull();
   });
 });
 
@@ -305,7 +305,7 @@ describe("groupedHubSections", () => {
     ];
     const hub = groupedHubSections(sections);
     expect(hub.map((s) => s.theme.name)).toEqual(["animals", "Pokémon", "superheroes"]);
-    const pokemon = hub[1]!;
+    const pokemon = hub[1];
     expect(pokemon.theme.id).toBe("franchise:pokemon");
     expect(pokemon.progress).toEqual({
       owned: 30,
