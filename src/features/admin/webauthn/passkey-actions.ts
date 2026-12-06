@@ -14,7 +14,7 @@ import {
 import type { AuthenticatorTransportFuture } from "@simplewebauthn/server";
 
 import { requireParent, requireFreshParent } from "@/features/auth/guard";
-import { captureServerException, getPostHogClient } from "@/lib/posthog-server";
+import { captureServerException, captureServerEvent } from "@/lib/posthog-server";
 import { env } from "@/lib/env";
 import { pgAdminCredentialStore } from "@/db/stores/credential-store.pg";
 import { setGateCookie } from "../gate";
@@ -153,18 +153,14 @@ export async function finishPasskeyUnlockAction(
     );
     await setGateCookie();
 
-    const posthog = getPostHogClient();
-    if (posthog) {
-      posthog.capture({
+    captureServerEvent({
         distinctId: parent.id,
         event: "admin_unlocked",
         properties: { method: "passkey" },
       });
-      await posthog.flush();
-    }
     return { ok: true };
   } catch (error) {
-    await captureServerException(error, {
+    captureServerException(error, {
       distinctId: parent.id,
       action: "passkey_unlock",
     });
@@ -277,14 +273,10 @@ export async function finishPasskeyEnrolAction(
     });
     if (!created) return { ok: false, reason: "duplicate" };
 
-    const posthog = getPostHogClient();
-    if (posthog) {
-      posthog.capture({ distinctId: parent.id, event: "admin_passkey_enrolled" });
-      await posthog.flush();
-    }
+    captureServerEvent({ distinctId: parent.id, event: "admin_passkey_enrolled" });
     return { ok: true };
   } catch (error) {
-    await captureServerException(error, {
+    captureServerException(error, {
       distinctId: parent.id,
       action: "passkey_enrol",
     });
@@ -316,14 +308,10 @@ export async function removePasskeyAction(id: string): Promise<PasskeyResult> {
 
     await store.remove(id);
 
-    const posthog = getPostHogClient();
-    if (posthog) {
-      posthog.capture({ distinctId: parent.id, event: "admin_passkey_removed" });
-      await posthog.flush();
-    }
+    captureServerEvent({ distinctId: parent.id, event: "admin_passkey_removed" });
     return { ok: true };
   } catch (error) {
-    await captureServerException(error, {
+    captureServerException(error, {
       distinctId: parent.id,
       action: "passkey_remove",
     });

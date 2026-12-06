@@ -57,7 +57,7 @@ export async function passkeyStatus(parentId: string): Promise<PasskeyStatus> {
   } catch (error) {
     // Reported, never silent: a failure here means the passkey path is invisible
     // to the parent, which must not pass unnoticed just because the page renders.
-    await captureServerException(error, {
+    captureServerException(error, {
       distinctId: parentId,
       action: "passkey_status",
     });
