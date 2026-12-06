@@ -82,7 +82,7 @@ export interface ClaimStore {
     cardId: string,
     cardJson: unknown,
     newBalance: number,
-  ): Promise<unknown | null>;
+  ): Promise<unknown>;
 
   /**
    * Finish a successful mass-draw pack: grant every drawn card (in order,
@@ -106,7 +106,7 @@ export interface ClaimStore {
     childId: string,
     cards: Array<{ cardId: string; cardJson: unknown }>,
     newBalance: number,
-  ): Promise<unknown | null>;
+  ): Promise<unknown>;
 
   /**
    * Finish an easter-egg draw: refund one `pullTokens` (the egg mechanic

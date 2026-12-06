@@ -49,13 +49,15 @@ async function seedTwoThemes(): Promise<void> {
   await seedCollections({ kid1: { a1: 2, a2: 1, v1: 3 }, kid2: { a1: 1, v2: 4 } });
 }
 
+type CountRow = { n: number };
+
 const rowsFor = async (cardId: string): Promise<number> => {
-  const [{ n }] = await sql`SELECT count(*)::int AS n FROM collections WHERE card_id = ${cardId}`;
+  const [{ n }] = (await sql`SELECT count(*)::int AS n FROM collections WHERE card_id = ${cardId}`) as CountRow[];
   return n;
 };
 
 const rowsOwnedBy = async (childId: string): Promise<number> => {
-  const [{ n }] = await sql`SELECT count(*)::int AS n FROM collections WHERE child_id = ${childId}`;
+  const [{ n }] = (await sql`SELECT count(*)::int AS n FROM collections WHERE child_id = ${childId}`) as CountRow[];
   return n;
 };
 
@@ -97,7 +99,7 @@ describe("BR14: deleting a child row takes their collection rows and nobody else
     // reaches for the card instead of the row.
     await hardDeleteChild("kid1");
     expect(await rowsFor("a1")).toBe(1);
-    expect(await sql`SELECT count(*)::int AS n FROM cards WHERE id = 'a1'`.then((r) => r[0].n)).toBe(1);
+    expect(await sql`SELECT count(*)::int AS n FROM cards WHERE id = 'a1'`.then((r) => (r as CountRow[])[0].n)).toBe(1);
   });
 });
 

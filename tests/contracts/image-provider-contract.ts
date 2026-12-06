@@ -162,24 +162,24 @@ export function runImageProviderContract(label: string, makeProvider: MakeProvid
 
 export interface ContractFixtures {
   /** HTTP 200 with a correctly-sized image in this provider's native format. */
-  ok(): Response;
+  ok: () => Response;
   /** HTTP 429, optionally carrying Retry-After. */
-  rateLimited(retryAfterSeconds?: number): Response;
+  rateLimited: (retryAfterSeconds?: number) => Response;
   /** HTTP 500. */
-  serverError(): Response;
+  serverError: () => Response;
   /** HTTP 400 — a rejected prompt or a bad credential. */
-  rejected(): Response;
+  rejected: () => Response;
   /** HTTP 200 whose body is not an image at all. */
-  notAnImage(): Response;
+  notAnImage: () => Response;
   /** HTTP 200 with a real image of the wrong dimensions. */
-  wrongSize(): Response;
+  wrongSize: () => Response;
   /** HTTP 200 with a correctly-sized image in a format the adapter does not declare. */
-  wrongFormat(): Response;
+  wrongFormat: () => Response;
   /**
    * HTTP 200 with a real, correctly-sized, correctly-formatted image that is a
    * picture of nothing — the all-black frame #78 measured on Cloudflare SDXL.
    */
-  blank(): Response;
+  blank: () => Response;
 }
 
 /** Fresh HTTP adapter per call, wired to the supplied responder. */

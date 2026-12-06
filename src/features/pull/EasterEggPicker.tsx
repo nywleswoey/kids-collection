@@ -129,7 +129,7 @@ export function EasterEggPicker({
               key={c.id}
               type="button"
               disabled={phase !== "choosing"}
-              onClick={() => pick(i)}
+              onClick={() => void pick(i)}
               data-testid={`easter-egg-choice-${i}`}
               className={`roulette-item ${active === i ? "roulette-item--active" : ""} relative overflow-hidden rounded-xl border-2 bg-white/10 disabled:cursor-default`}
               style={{ borderColor: meta.frame }}

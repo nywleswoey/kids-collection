@@ -230,7 +230,7 @@ describe("pokeapiOfficialArtwork().generate()", () => {
     let requestedUrl = "";
     const provider = pokeapiOfficialArtwork({
       fetchImpl: async (input) => {
-        requestedUrl = String(input);
+        requestedUrl = input instanceof Request ? input.url : input.toString();
         return imageResponse(await noiseRgba(420, 360));
       },
     });

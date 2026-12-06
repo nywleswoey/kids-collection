@@ -86,7 +86,7 @@ export function candidateCacheKey(
 /** Parse the on-disk cache. A missing or corrupt file reads as empty — nothing to resume from, never an abort. */
 export function parseJudgeCache(raw: string): JudgeCache {
   try {
-    const parsed = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return parsed as JudgeCache;
     }
@@ -135,11 +135,13 @@ export function parseJudgeOutput(
 ): JudgeVerdict | undefined {
   const tryParse = (text: string): JudgeVerdict | undefined => {
     try {
-      const obj = JSON.parse(text);
+      const obj: unknown = JSON.parse(text);
       if (
         obj &&
         typeof obj === "object" &&
+        "winner" in obj &&
         typeof obj.winner === "string" &&
+        "reason" in obj &&
         typeof obj.reason === "string" &&
         validProviderIds.includes(obj.winner)
       ) {
@@ -158,8 +160,13 @@ export function parseJudgeOutput(
   // in it (the model may preface its answer or wrap it in a code fence).
   let text = raw;
   try {
-    const envelope = JSON.parse(raw);
-    if (envelope && typeof envelope === "object" && typeof envelope.result === "string") {
+    const envelope: unknown = JSON.parse(raw);
+    if (
+      envelope &&
+      typeof envelope === "object" &&
+      "result" in envelope &&
+      typeof envelope.result === "string"
+    ) {
       text = envelope.result;
     }
   } catch {

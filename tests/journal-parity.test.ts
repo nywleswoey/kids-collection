@@ -22,7 +22,7 @@ function sqlBasenames(): string[] {
 
 function journalEntries(): { idx: number; tag: string; when: number }[] {
   const raw = readFileSync(join(MIGRATIONS_DIR, "meta", "_journal.json"), "utf8");
-  return JSON.parse(raw).entries;
+  return (JSON.parse(raw) as { entries: { idx: number; tag: string; when: number }[] }).entries;
 }
 
 describe("migration journal parity (F2)", () => {

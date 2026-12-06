@@ -152,7 +152,8 @@ describe("serializeProvenance (#75)", () => {
     ]);
     const themes = Object.keys(parseProvenance(JSON.parse(serializeProvenance(file))).themes);
     expect(themes).toEqual(["Animals", "Warriors"]);
-    const cards = Object.keys(JSON.parse(serializeProvenance(file)).themes.Warriors);
+    const onDisk = JSON.parse(serializeProvenance(file)) as { themes: Record<string, object> };
+    const cards = Object.keys(onDisk.themes.Warriors);
     expect(cards).toEqual(["Longbowman", "Samurai"]);
   });
 
@@ -167,7 +168,7 @@ describe("serializeProvenance (#75)", () => {
     // A JSON file cannot carry a comment, and this one is missing ~360 cards for
     // a reason a reader deserves at the point of contact.
     const out = serializeProvenance(emptyProvenance());
-    expect(JSON.parse(out).readme).toBe(PROVENANCE_README);
+    expect((JSON.parse(out) as { readme: unknown }).readme).toBe(PROVENANCE_README);
     expect(out.endsWith("\n")).toBe(true);
   });
 });
@@ -210,7 +211,7 @@ describe("the record and the candidate it describes (#75)", () => {
     // committed file it has to say so.
     const onDisk = JSON.parse(
       JSON.stringify(buildSidecar(provider, { bytes: new Uint8Array([1]), format: "png" })),
-    );
+    ) as object;
     expect("model" in onDisk).toBe(false);
     expect(toProvenance(parseSidecar(JSON.stringify(onDisk))!, "k", true).model).toBeNull();
   });

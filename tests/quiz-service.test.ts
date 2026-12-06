@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { makeQuizService } from "@/features/quiz/quiz-service";
-import { makeQuizOffer } from "@/features/quiz/quiz-offer";
+import { makeQuizOffer, type QuizOfferPayload } from "@/features/quiz/quiz-offer";
 import { inMemoryQuizStore, type QuizSeedRow, type QuizSeenSeedRow } from "@/db/stores/quiz-store.fake";
 import { inMemoryChildStore, type ChildSeed } from "@/db/stores/child-store.fake";
 import { dailyTopics } from "@/features/quiz/daily-topics";
@@ -183,7 +183,7 @@ describe("makeQuizService reads", () => {
     const built = await service.buildQuiz("kid", TOPIC, NOW);
     const payload = JSON.parse(
       Buffer.from(built.offer.split(".")[0], "base64url").toString("utf8"),
-    );
+    ) as QuizOfferPayload;
     expect(payload.questionIds).toHaveLength(5);
     expect(payload.questionIds).toEqual(built.questions.map((q) => q.id));
     // parallel to the answer keys, in the same served order
