@@ -314,14 +314,14 @@ describe("pokeapiOfficialArtwork().generate()", () => {
     const retryableStatuses = [429, 500, 503];
     for (const status of retryableStatuses) {
       const provider = pokeapiOfficialArtwork({
-        fetchImpl: async () => new Response(null, { status }),
+        fetchImpl: () => Promise.resolve(new Response(null, { status })),
       });
       const prompt = buildPrompt({ imagePrompt: "Pikachu, the Pokémon: a small yellow creature" });
       await expect(provider.generate(prompt, CARD_SIZE)).rejects.toBeInstanceOf(ProviderRetryable);
     }
 
     const rejected = pokeapiOfficialArtwork({
-      fetchImpl: async () => new Response(null, { status: 404 }),
+      fetchImpl: () => Promise.resolve(new Response(null, { status: 404 })),
     });
     const prompt = buildPrompt({ imagePrompt: "Pikachu, the Pokémon: a small yellow creature" });
     const err = await rejected.generate(prompt, CARD_SIZE).catch((e: unknown) => e);

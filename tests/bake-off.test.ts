@@ -31,6 +31,13 @@ interface Saved {
   image: GeneratedImage;
 }
 
+function recordingSleep(into: number[]) {
+  return (ms: number) => {
+    into.push(ms);
+    return Promise.resolve();
+  };
+}
+
 function deps(over: Partial<Parameters<typeof runBakeOff<Card>>[2]> = {}) {
   const saved: Saved[] = [];
   const warnings: string[] = [];
@@ -129,7 +136,7 @@ describe("runBakeOff — retry", () => {
   it("honours Retry-After over the backoff ramp", async () => {
     const waits: number[] = [];
     const p = fakeProvider({ script: [new ProviderRetryable("429", 2000, true)] });
-    const { deps: d } = deps({ retries: 2, sleep: async (ms: number) => void waits.push(ms) });
+    const { deps: d } = deps({ retries: 2, sleep: recordingSleep(waits) });
     await runBakeOff(jobs("Longbowman"), [p], d);
     expect(waits).toContain(2000);
   });
@@ -142,7 +149,7 @@ describe("runBakeOff — retry", () => {
     await runBakeOff(
       jobs("A"),
       [p1],
-      deps({ retries: 2, sleep: async (ms: number) => void limited.push(ms) }).deps,
+      deps({ retries: 2, sleep: recordingSleep(limited) }).deps,
     );
 
     const transient: number[] = [];
@@ -150,7 +157,7 @@ describe("runBakeOff — retry", () => {
     await runBakeOff(
       jobs("A"),
       [p2],
-      deps({ retries: 2, sleep: async (ms: number) => void transient.push(ms) }).deps,
+      deps({ retries: 2, sleep: recordingSleep(transient) }).deps,
     );
 
     expect(limited[0]).toBeGreaterThan(transient[0]);
@@ -289,7 +296,7 @@ describe("runBakeOff — not drawn", () => {
 describe("makeGate — per-lane pacing (#63's requirement)", () => {
   it("spaces request starts by the lane's own interval", async () => {
     const waits: number[] = [];
-    const gate = makeGate(1000, async (ms) => void waits.push(ms));
+    const gate = makeGate(1000, recordingSleep(waits));
     await gate();
     await gate();
     await gate();
@@ -305,8 +312,8 @@ describe("makeGate — per-lane pacing (#63's requirement)", () => {
     // throughput driver is actively harmed.
     const fast: number[] = [];
     const slow: number[] = [];
-    const fastGate = makeGate(0, async (ms) => void fast.push(ms));
-    const slowGate = makeGate(5000, async (ms) => void slow.push(ms));
+    const fastGate = makeGate(0, recordingSleep(fast));
+    const slowGate = makeGate(5000, recordingSleep(slow));
 
     await Promise.all([fastGate(), slowGate(), fastGate(), slowGate()]);
 
@@ -316,7 +323,7 @@ describe("makeGate — per-lane pacing (#63's requirement)", () => {
 
   it("does not pace at all when the interval is zero", async () => {
     const waits: number[] = [];
-    const gate = makeGate(0, async (ms) => void waits.push(ms));
+    const gate = makeGate(0, recordingSleep(waits));
     await gate();
     await gate();
     expect(waits).toHaveLength(0);

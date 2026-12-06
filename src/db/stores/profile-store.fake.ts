@@ -37,40 +37,42 @@ export function inMemoryProfileStore(seed: ProfileSeed = []): ProfileStore {
   const active = (id: string) => rows.find((r) => r.id === id && r.archivedAt === null);
 
   return {
-    async list() {
-      return rows.filter((r) => r.archivedAt === null).sort(byName);
+    list() {
+      return Promise.resolve(rows.filter((r) => r.archivedAt === null).sort(byName));
     },
 
-    async listArchived() {
-      return rows.filter((r): r is ArchivedChildRow => r.archivedAt !== null).sort(byName);
+    listArchived() {
+      return Promise.resolve(rows.filter((r): r is ArchivedChildRow => r.archivedAt !== null).sort(byName));
     },
 
-    async find(id) {
-      return active(id) ?? null;
+    find(id) {
+      return Promise.resolve(active(id) ?? null);
     },
 
-    async create(data) {
+    create(data) {
       const created = row(++seq, data);
       rows.push(created);
-      return created;
+      return Promise.resolve(created);
     },
 
-    async update(id, data) {
+    update(id, data) {
       const r = active(id);
-      if (!r) return null;
+      if (!r) return Promise.resolve(null);
       r.name = data.name;
       r.avatar = data.avatar;
-      return r;
+      return Promise.resolve(r);
     },
 
-    async archive(id) {
+    archive(id) {
       const r = active(id); // already-archived → no-op, so the stamp never moves
       if (r) r.archivedAt = new Date();
+      return Promise.resolve();
     },
 
-    async restore(id) {
+    restore(id) {
       const r = rows.find((x) => x.id === id);
       if (r) r.archivedAt = null;
+      return Promise.resolve();
     },
   };
 }

@@ -27,13 +27,13 @@ const file = seed({
 /** Per-URL script of responses, consumed one per attempt; last entry repeats. */
 const fetchScript = (script: Record<string, (number | Error)[]>) => {
   const calls: Record<string, number> = {};
-  return vi.fn(async (url: string) => {
+  return vi.fn((url: string) => {
     const seq = script[url] ?? [200];
     const i = Math.min(calls[url] ?? 0, seq.length - 1);
     calls[url] = (calls[url] ?? 0) + 1;
     const s = seq[i];
-    if (s instanceof Error) throw s;
-    return { status: s, headers: new Headers() } as Response;
+    if (s instanceof Error) return Promise.reject(s);
+    return Promise.resolve({ status: s, headers: new Headers() } as Response);
   });
 };
 

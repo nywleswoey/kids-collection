@@ -20,11 +20,11 @@ import { resetAll, seedCards, seedChildren, seedThemes } from "./db";
  */
 
 const directory: ChildDirectory = {
-  async listChildren() {
-    return [
+  listChildren() {
+    return Promise.resolve([
       { id: "kid", name: "Kid", avatar: "fox", pullTokens: 0, easterEggTickets: 0 },
       { id: "sib", name: "Sib", avatar: "owl", pullTokens: 0, easterEggTickets: 0 },
-    ];
+    ]);
   },
 };
 

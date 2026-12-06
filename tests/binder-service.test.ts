@@ -13,14 +13,14 @@ function card(id: string, themeId: string, rarity: Rarity = "common"): Card {
 function fakeCatalog(cards: Card[], themes: Theme[]): Catalog {
   const byId = new Map(cards.map((c) => [c.id, c]));
   return {
-    async listCards(themeId?: string) {
-      return themeId ? cards.filter((c) => c.themeId === themeId) : cards;
+    listCards(themeId?: string) {
+      return Promise.resolve(themeId ? cards.filter((c) => c.themeId === themeId) : cards);
     },
-    async getCard(id) {
-      return byId.get(id) ?? null;
+    getCard(id) {
+      return Promise.resolve(byId.get(id) ?? null);
     },
-    async listThemes() {
-      return themes;
+    listThemes() {
+      return Promise.resolve(themes);
     },
   };
 }

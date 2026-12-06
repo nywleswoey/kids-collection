@@ -27,15 +27,15 @@ function fakeCatalog(cards: Card[]): Catalog & { listCardsCalls: Array<string | 
   const listCardsCalls: Array<string | undefined> = [];
   return {
     listCardsCalls,
-    async listCards(themeId) {
+    listCards(themeId) {
       listCardsCalls.push(themeId);
-      return themeId ? cards.filter((c) => c.themeId === themeId) : cards;
+      return Promise.resolve(themeId ? cards.filter((c) => c.themeId === themeId) : cards);
     },
-    async getCard(id) {
-      return byId.get(id) ?? null;
+    getCard(id) {
+      return Promise.resolve(byId.get(id) ?? null);
     },
-    async listThemes() {
-      return [];
+    listThemes() {
+      return Promise.resolve([]);
     },
   };
 }
@@ -44,9 +44,9 @@ function recordingRewards(): RewardGranter & { calls: Array<[string, string[], C
   const calls: Array<[string, string[], Card[] | undefined]> = [];
   return {
     calls,
-    async grantCompletionRewards(childId, addedCardIds, pool) {
+    grantCompletionRewards(childId, addedCardIds, pool) {
       calls.push([childId, addedCardIds, pool]);
-      return [];
+      return Promise.resolve([]);
     },
   };
 }

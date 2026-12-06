@@ -136,51 +136,51 @@ function harness(
   const deps: SeedDeps = {
     env: { databaseUrl: "postgres://postgres@localhost:5499/fake", blobToken: "fake" },
     loadSeed: () => opts.seed ?? SEED,
-    listPublishedCardKeys: async () => {
+    listPublishedCardKeys: () => {
       calls.push("listPublishedCardKeys");
-      return new Set(published);
+      return Promise.resolve(new Set(published));
     },
-    readPublishedImages: async () => [],
-    readPublishedShape: async () => opts.shape ?? [],
-    upsertTheme: async (name, sortOrder) => {
+    readPublishedImages: () => Promise.resolve([]),
+    readPublishedShape: () => Promise.resolve(opts.shape ?? []),
+    upsertTheme: (name, sortOrder) => {
       calls.push("upsertTheme");
       themesTouched.push(name);
       themeSortOrders.set(name, sortOrder);
-      return `id-${name}`;
+      return Promise.resolve(`id-${name}`);
     },
-    insertCardIfNew: async (input) => {
+    insertCardIfNew: (input) => {
       calls.push("insertCardIfNew");
       insertedAnimatedUrls.set(input.name, input.animatedUrl);
-      return opts.inserted?.(input.name) ?? "inserted";
+      return Promise.resolve(opts.inserted?.(input.name) ?? "inserted");
     },
-    updateCardMeta: async () => {
+    updateCardMeta: () => {
       calls.push("updateCardMeta");
-      return "updated";
+      return Promise.resolve("updated");
     },
-    deleteCardsNotIn: async () => {
+    deleteCardsNotIn: () => {
       calls.push("deleteCardsNotIn");
-      return 0;
+      return Promise.resolve(0);
     },
-    deleteThemesNotIn: async (keep) => {
+    deleteThemesNotIn: (keep) => {
       calls.push("deleteThemesNotIn");
       themesKept.push([...keep]);
-      return 0;
+      return Promise.resolve(0);
     },
-    previewPrune: async () => {
+    previewPrune: () => {
       calls.push("previewPrune");
-      return opts.prune ?? NONE;
+      return Promise.resolve(opts.prune ?? NONE);
     },
     confirmDestructive: async () => {
       calls.push("confirmDestructive");
       await opts.confirm?.();
     },
-    uploadImage: async (key) => {
+    uploadImage: (key) => {
       calls.push("uploadImage");
-      return `https://blob.example/${key}`;
+      return Promise.resolve(`https://blob.example/${key}`);
     },
-    uploadAnimation: async (key) => {
+    uploadAnimation: (key) => {
       calls.push("uploadAnimation");
-      return `https://blob.example/${key}-anim.webp`;
+      return Promise.resolve(`https://blob.example/${key}-anim.webp`);
     },
     readApprovedAnimation: (prompt, providerId) => {
       const drop = opts.drop ?? new Map<string, Uint8Array>();
@@ -241,9 +241,7 @@ describe("runSeed --sync: the prune decision comes before any write", () => {
     const h = harness({
       prune: PRUNE,
       published: ["Robin", "Wren"],
-      confirm: async () => {
-        throw new Error("declined");
-      },
+      confirm: () => Promise.reject(new Error("declined")),
     });
 
     await expect(runSeed({ kind: "sync", allowPrune: true }, h.deps)).rejects.toThrow("declined");

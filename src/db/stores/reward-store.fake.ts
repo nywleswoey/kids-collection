@@ -21,11 +21,11 @@ export function inMemoryRewardStore(): RewardStore {
   let seq = 0;
 
   return {
-    async claimReward(childId, themeId, rarity, cardId) {
+    claimReward(childId, themeId, rarity, cardId) {
       const exists = rows.some(
         (r) => r.childId === childId && r.themeId === themeId && r.rarity === rarity,
       );
-      if (exists) return false; // UNIQUE (child, theme, rarity) → single grant
+      if (exists) return Promise.resolve(false); // UNIQUE (child, theme, rarity) → single grant
       rows.push({
         id: `r${++seq}`,
         childId,
@@ -35,37 +35,42 @@ export function inMemoryRewardStore(): RewardStore {
         shownAt: null,
         createdAtMs: Date.now() + seq,
       });
-      return true;
+      return Promise.resolve(true);
     },
 
-    async listPending(childId) {
-      return rows
-        .filter((r) => r.childId === childId && r.shownAt === null)
-        .map((r) => ({ id: r.id, themeId: r.themeId, rarity: r.rarity, cardId: r.cardId }));
+    listPending(childId) {
+      return Promise.resolve(
+        rows
+          .filter((r) => r.childId === childId && r.shownAt === null)
+          .map((r) => ({ id: r.id, themeId: r.themeId, rarity: r.rarity, cardId: r.cardId })),
+      );
     },
 
-    async markShown(childId, ids) {
-      if (ids.length === 0) return;
+    markShown(childId, ids) {
+      if (ids.length === 0) return Promise.resolve();
       const set = new Set(ids);
       for (const r of rows) {
         if (r.childId === childId && r.shownAt === null && set.has(r.id)) {
           r.shownAt = new Date();
         }
       }
+      return Promise.resolve();
     },
 
-    async historyForChild(childId, limit) {
-      return rows
-        .filter((r) => r.childId === childId)
-        .sort((a, b) => b.createdAtMs - a.createdAtMs)
-        .slice(0, limit)
-        .map((r) => ({
-          id: r.id,
-          themeId: r.themeId,
-          rarity: r.rarity,
-          cardId: r.cardId,
-          createdAt: new Date(r.createdAtMs),
-        }));
+    historyForChild(childId, limit) {
+      return Promise.resolve(
+        rows
+          .filter((r) => r.childId === childId)
+          .sort((a, b) => b.createdAtMs - a.createdAtMs)
+          .slice(0, limit)
+          .map((r) => ({
+            id: r.id,
+            themeId: r.themeId,
+            rarity: r.rarity,
+            cardId: r.cardId,
+            createdAt: new Date(r.createdAtMs),
+          })),
+      );
     },
   };
 }

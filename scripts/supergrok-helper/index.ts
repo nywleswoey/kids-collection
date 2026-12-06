@@ -282,7 +282,7 @@ function runFfmpegConvert(mp4Path: string, outPath: string): ConvertResult {
 }
 
 /** `--auto`: same plan/naming/resume logic as the clipboard walk, but drives `grok` headless per card. */
-async function runAutoWalk(themeName: string, entries: readonly ManualBriefEntry[]): Promise<number> {
+function runAutoWalk(themeName: string, entries: readonly ManualBriefEntry[]): number {
   if (!grokCliAvailable()) {
     console.error(`⛔ The grok CLI is not on PATH. Install and sign in to Grok Build, or run without --auto.`);
     return 1;
@@ -341,11 +341,11 @@ async function runAutoWalk(themeName: string, entries: readonly ManualBriefEntry
  * legendary card with no resolved provider yet — the still's own bake-off
  * was never judged — is reported, never guessed at.
  */
-async function runAutoVideoWalk(
+function runAutoVideoWalk(
   themeName: string,
   entries: ReturnType<typeof planLegendaryVideoEntries>["entries"],
   unresolved: readonly string[],
-): Promise<number> {
+): number {
   if (!grokCliAvailable()) {
     console.error(`⛔ The grok CLI is not on PATH. Install and sign in to Grok Build.`);
     return 1;

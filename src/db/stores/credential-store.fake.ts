@@ -41,31 +41,33 @@ export function inMemoryAdminCredentialStore(
     b.createdAt.getTime() - a.createdAt.getTime();
 
   return {
-    async listByParent(parentId) {
-      return rows.filter((r) => r.parentId === parentId).sort(newestFirst);
+    listByParent(parentId) {
+      return Promise.resolve(rows.filter((r) => r.parentId === parentId).sort(newestFirst));
     },
 
-    async findByCredentialId(credentialId) {
-      return rows.find((r) => r.credentialId === credentialId) ?? null;
+    findByCredentialId(credentialId) {
+      return Promise.resolve(rows.find((r) => r.credentialId === credentialId) ?? null);
     },
 
-    async create(data: NewAdminCredential) {
-      if (rows.some((r) => r.credentialId === data.credentialId)) return null;
+    create(data: NewAdminCredential) {
+      if (rows.some((r) => r.credentialId === data.credentialId)) return Promise.resolve(null);
       const created = row(++seq, { ...data, transports: data.transports.join(",") });
       rows.push(created);
-      return created;
+      return Promise.resolve(created);
     },
 
-    async recordUse(credentialId, counter, usedAt) {
+    recordUse(credentialId, counter, usedAt) {
       const r = rows.find((x) => x.credentialId === credentialId);
-      if (!r) return;
+      if (!r) return Promise.resolve();
       r.counter = counter;
       r.lastUsedAt = usedAt;
+      return Promise.resolve();
     },
 
-    async remove(id) {
+    remove(id) {
       const i = rows.findIndex((r) => r.id === id);
       if (i >= 0) rows.splice(i, 1);
+      return Promise.resolve();
     },
   };
 }

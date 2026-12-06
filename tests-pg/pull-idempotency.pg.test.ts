@@ -27,21 +27,21 @@ function card(id: string, rarity: Card["rarity"] = "common"): Card {
 function fakeCatalog(cards: Card[]): Catalog {
   const byId = new Map(cards.map((c) => [c.id, c]));
   return {
-    async listCards() {
-      return cards;
+    listCards() {
+      return Promise.resolve(cards);
     },
-    async getCard(id) {
-      return byId.get(id) ?? null;
+    getCard(id) {
+      return Promise.resolve(byId.get(id) ?? null);
     },
-    async listThemes() {
-      return [];
+    listThemes() {
+      return Promise.resolve([]);
     },
   };
 }
 
 const noRewards: RewardGranter = {
-  async grantCompletionRewards() {
-    return [];
+  grantCompletionRewards() {
+    return Promise.resolve([]);
   },
 };
 
