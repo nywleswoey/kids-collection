@@ -21,6 +21,7 @@ export default function GlobalError({
 
   useEffect(() => {
     if (stale && recoverIfStale(error)) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the verdict comes from recoverIfStale, which writes sessionStorage and schedules a reload, so it cannot run during render
     if (stale) setRecoveryDeclined(true);
     posthog.captureException(error);
   }, [error, stale]);

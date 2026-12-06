@@ -11,7 +11,7 @@ interface Props {
 
 /**
  * Syncs authenticated user identity to PostHog. Calls `posthog.identify` on
- * mount with user ID and profile data. Renders nothing (effect-only component).
+ * mount, and again when the user ID, email or name changes. Renders nothing (effect-only component).
  */
 export function PostHogIdentitySync({ userId, email, name }: Props) {
   useEffect(() => {
@@ -19,7 +19,7 @@ export function PostHogIdentitySync({ userId, email, name }: Props) {
       email,
       ...(name ? { name } : {}),
     });
-  }, [userId]);
+  }, [userId, email, name]);
 
   return null;
 }
