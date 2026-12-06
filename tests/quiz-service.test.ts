@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { makeQuizService } from "@/features/quiz/quiz-service";
 import { makeQuizOffer } from "@/features/quiz/quiz-offer";
 import { inMemoryQuizStore, type QuizSeedRow, type QuizSeenSeedRow } from "@/db/stores/quiz-store.fake";
@@ -163,6 +163,19 @@ describe("makeQuizService reads", () => {
     }
     expect(service.isOfferedToday("kid", NOT_OFFERED, NOW)).toBe(false);
     expect(service.todaysTopics("kid", NOW + 24 * 3600_000).map((t) => t.id)).toEqual(dailyTopics("kid", DAY + 1));
+  });
+
+  it("todaysTopics and isOfferedToday default to the current clock", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(NOW);
+      const { service } = setup();
+      expect(service.todaysTopics("kid").map((t) => t.id)).toEqual(OFFERED);
+      expect(service.isOfferedToday("kid", TOPIC)).toBe(true);
+      expect(service.isOfferedToday("kid", NOT_OFFERED)).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("buildQuiz pins the served question ids into the signed offer (FR16)", async () => {

@@ -48,7 +48,7 @@ export function CollectionRewardModal({ rewards }: { rewards: PendingReward[] })
       rarity: rewards[0].rarity,
       theme_name: rewards[0].themeName,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per mount; a re-render with new rewards or play must not mark, chime or report again; useEffectEvent would fix it but is missing from Next 15's bundled React (TOT-101)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per mount; a re-render with new rewards or play must not mark, chime or report again; useEffectEvent would fix it but is missing from Next 15's bundled React
   }, []);
 
   if (rewards.length === 0 || idx >= rewards.length || !mounted) return null;
