@@ -63,7 +63,7 @@
  *
  * The reason once given here — "Pollinations is non-deterministic and the request
  * carries no seed" — is wrong, and was already corrected during Inc24 itself (see
- * `archive/aidlc-v1/construction/build-and-test/increment24-vehicle-themes-build-and-test.md`
+ * https://github.com/nywleswoey/kids-collection/blob/6920319/archive/aidlc-v1/construction/build-and-test/increment24-vehicle-themes-build-and-test.md
  * §3); this header just never caught up. Re-measured in #64: the request does omit
  * the seed, but the omitted seed takes a fixed server-side default, and generation
  * is reproducible for a given model — while one model is deployed behind the prompt,

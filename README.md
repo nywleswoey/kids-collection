@@ -5,10 +5,7 @@ grants pull tokens as a reward; each child pulls cards from a shared,
 pre-generated, rarity-tiered, themed pool — with pictures, short educational
 facts, and holographic/3D card effects. Deployed on Vercel.
 
-Increments 1–22 were built with the AI-DLC v1 workflow; those design and audit
-artifacts are kept as history in `archive/aidlc-v1/`. Current product definition lives
-in `Product-Definition/`, produced by [aidlc-discovery](https://github.com/aws-samples/sample-aidlc-discovery)
-v2 (`/aidlc-discovery`).
+Current product definition lives in `Product-Definition/`.
 
 ## Stack
 - Next.js (App Router) + TypeScript + Tailwind
@@ -17,18 +14,6 @@ v2 (`/aidlc-discovery`).
 - Google OAuth (parent) — added in U2
 - Card images generated once (seed-time) via free image providers behind a
   provider seam (`src/seed/providers/`) — added in U3
-
-## Status (build units)
-Frozen since the initial build (`archive/aidlc-v1/`) — the product has shipped many
-increments on top of it since (trades, quizzes, easter eggs, sacrifice, admin
-oversight, …); see the git log and issue tracker for what's landed since U7.
-- **U1 Foundation & Data** — ✅ scaffold, schema, DB client, pure logic, tests
-- **U2 Auth & Profiles** — ✅ Google sign-in (allowlist), child profiles, picker
-- **U3 Pool & Seeding** — ✅ seed pipeline (image providers → Blob → DB), pool reader
-- **U4 Pull & Rewards** — ✅ atomic pull (no double-spend), duplicates, token grants
-- **U5 Binder** — ✅ collection by theme, progress, card detail
-- **U6 Card UI & Effects** — ✅ holographic + 3D tilt cards, rarity styling, pull reveal
-- **U7 Admin** — ✅ parent dashboard, token grants, oversight
 
 ## Seeding the card pool
 
@@ -89,12 +74,11 @@ src/lib/              env, types, avatars, server-action shape, pure logic
 scripts/              offline CLIs, one pnpm script each (listed in scripts/README.md)
 seed-content/         card/theme source data (cards.json, provenance.json)
 docs/                 runbooks (new theme, image pipeline, restore, passkey cutover, migration notes)
-.claude/              Claude Code config (skills, commands, aidlc-discovery tooling)
+.claude/              Claude Code config (commands)
 tests/                property-based + unit tests, plus tests/contracts/ shared specs
 tests-pg/             integration tests against a real dockerized Postgres
 tests-live/           opt-in live tests against real external providers
 Product-Definition/   current vision, technical environment, open questions
-archive/aidlc-v1/     AI-DLC v1 design + audit artifacts (increments 1–22, history)
 archive/prototypes/   retired prototype scripts, kept as reproducers (run with tsx)
 ```
 See [`CONTRIBUTING.md`](./CONTRIBUTING.md) for which of `tests/`, `tests-pg/`, `tests-live/` to add a test to.
