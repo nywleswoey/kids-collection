@@ -36,12 +36,14 @@ export function inMemoryOfferClaimStore(
       return { replayed: false, outcome };
     },
 
-    async completedForChild(childId, limit) {
-      return [...claims.entries()]
-        .filter(([, row]) => row.childId === childId)
-        .sort((a, b) => b[1].createdAtMs - a[1].createdAtMs)
-        .slice(0, limit)
-        .map(([jti, row]) => ({ jti, outcome: row.outcome, createdAt: new Date(row.createdAtMs) }));
+    completedForChild(childId, limit) {
+      return Promise.resolve(
+        [...claims.entries()]
+          .filter(([, row]) => row.childId === childId)
+          .sort((a, b) => b[1].createdAtMs - a[1].createdAtMs)
+          .slice(0, limit)
+          .map(([jti, row]) => ({ jti, outcome: row.outcome, createdAt: new Date(row.createdAtMs) })),
+      );
     },
   };
 }

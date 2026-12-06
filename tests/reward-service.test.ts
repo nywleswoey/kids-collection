@@ -16,15 +16,15 @@ function fakeCatalog(cards: Card[], themes: Theme[]): Catalog & { listCardsCalls
   const byId = new Map(cards.map((c) => [c.id, c]));
   const catalog = {
     listCardsCalls: 0,
-    async listCards() {
+    listCards() {
       catalog.listCardsCalls++;
-      return cards;
+      return Promise.resolve(cards);
     },
-    async getCard(id: string) {
-      return byId.get(id) ?? null;
+    getCard(id: string) {
+      return Promise.resolve(byId.get(id) ?? null);
     },
-    async listThemes() {
-      return themes;
+    listThemes() {
+      return Promise.resolve(themes);
     },
   };
   return catalog;

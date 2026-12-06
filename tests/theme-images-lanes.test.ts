@@ -4,8 +4,8 @@ import { runLanes, type LaneOutcome } from "../scripts/theme-images/lanes";
 describe("runLanes", () => {
   it("runs every lane and reports each outcome", async () => {
     const outcomes = await runLanes([
-      { id: "a", run: async () => ({ id: "a", ok: true, detail: "ok" }) },
-      { id: "b", run: async () => ({ id: "b", ok: true, detail: "ok" }) },
+      { id: "a", run: () => Promise.resolve({ id: "a", ok: true, detail: "ok" }) },
+      { id: "b", run: () => Promise.resolve({ id: "b", ok: true, detail: "ok" }) },
     ]);
     expect(outcomes.map((o) => o.id)).toEqual(["a", "b"]);
     expect(outcomes.every((o) => o.ok)).toBe(true);
@@ -48,7 +48,7 @@ describe("runLanes", () => {
         id: "failing",
         run: () => Promise.reject(new Error("spawn ENOENT")),
       },
-      { id: "ok", run: async () => ({ id: "ok", ok: true, detail: "ok" }) },
+      { id: "ok", run: () => Promise.resolve({ id: "ok", ok: true, detail: "ok" }) },
     ]);
 
     expect(outcomes).toEqual([
@@ -59,7 +59,7 @@ describe("runLanes", () => {
 
   it("reports a lane that resolves with ok:false as-is", async () => {
     const outcomes = await runLanes([
-      { id: "a", run: async () => ({ id: "a", ok: false, detail: "exited with status 1" }) },
+      { id: "a", run: () => Promise.resolve({ id: "a", ok: false, detail: "exited with status 1" }) },
     ]);
     expect(outcomes).toEqual([{ id: "a", ok: false, detail: "exited with status 1" }]);
   });

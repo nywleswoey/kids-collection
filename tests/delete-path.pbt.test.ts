@@ -54,22 +54,22 @@ function card(id: string, rarity: Rarity = TRADE_RARITY): Card {
 function fakeCatalog(cards: Card[]): Catalog {
   const byId = new Map(cards.map((c) => [c.id, c]));
   return {
-    async listCards() {
-      return cards;
+    listCards() {
+      return Promise.resolve(cards);
     },
-    async getCard(id) {
-      return byId.get(id) ?? null;
+    getCard(id) {
+      return Promise.resolve(byId.get(id) ?? null);
     },
-    async listThemes() {
-      return [];
+    listThemes() {
+      return Promise.resolve([]);
     },
   };
 }
 
 /** Rewards are best-effort in both services; a no-op keeps the property on the seam. */
 const noRewards: RewardGranter = {
-  async grantCompletionRewards() {
-    return [];
+  grantCompletionRewards() {
+    return Promise.resolve([]);
   },
 };
 
@@ -155,7 +155,7 @@ function makeTrade(collections: CollectionStore) {
     collections,
     catalog: fakeCatalog(ALL_CARDS),
     rewards: noRewards,
-    profiles: { async listChildren() { return ALL_ACTIVE; } },
+    profiles: { listChildren() { return Promise.resolve(ALL_ACTIVE); } },
     trades: inMemoryTradeEventStore(),
   });
 }

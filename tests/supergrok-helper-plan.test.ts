@@ -24,17 +24,17 @@ describe("planThemeEntries", () => {
   it("lists every card of the named theme, in seed order, regardless of published status", () => {
     const entries = planThemeEntries(seed, "Warriors");
     expect(entries.map((e) => e.card)).toEqual(["Longbowman", "Paladin"]);
-    expect(entries[0]!.theme).toBe("Warriors");
-    expect(entries[0]!.prompt).toBe(buildPrompt(seed.themes[0]!.cards[0]!));
-    expect(entries[0]!.fileName).toBe(
-      `${manualDropStem("Warriors", "Longbowman", entries[0]!.prompt)}.png`,
+    expect(entries[0].theme).toBe("Warriors");
+    expect(entries[0].prompt).toBe(buildPrompt(seed.themes[0].cards[0]));
+    expect(entries[0].fileName).toBe(
+      `${manualDropStem("Warriors", "Longbowman", entries[0].prompt)}.png`,
     );
   });
 
   it("never includes cards from a different theme", () => {
     const entries = planThemeEntries(seed, "Outer Space");
     expect(entries).toHaveLength(1);
-    expect(entries[0]!.card).toBe("Voyager 1");
+    expect(entries[0].card).toBe("Voyager 1");
   });
 
   it("throws ThemeNotFoundError, naming every known theme, for an unknown name", () => {

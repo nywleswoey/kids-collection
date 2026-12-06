@@ -58,11 +58,15 @@ export function fakeProvider(opts: FakeProviderOptions = {}): FakeProvider {
     requiredEnv: [],
     isConfigured: () => opts.configured ?? true,
     calls,
-    async generate(prompt: string, size: ImageSizeRequest): Promise<GeneratedImage> {
+    generate(prompt: string, size: ImageSizeRequest): Promise<GeneratedImage> {
       calls.push(prompt);
       const step = script[n++];
-      if (step instanceof Error) throw step;
-      return { bytes: picturePng(size.width, size.height), format: "png", model: opts.model };
+      if (step instanceof Error) return Promise.reject(step);
+      return Promise.resolve({
+        bytes: picturePng(size.width, size.height),
+        format: "png",
+        model: opts.model,
+      });
     },
   };
 }

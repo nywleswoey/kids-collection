@@ -36,7 +36,7 @@ describe("planLegendaryVideoEntries", () => {
   it("resolves the still's review filename from the card's (or theme's) provider", () => {
     const { entries } = planLegendaryVideoEntries(seed, "Warriors");
     const paladin = entries.find((e) => e.card === "Paladin")!;
-    const card = seed.themes[0]!.cards[1]!;
+    const card = seed.themes[0].cards[1];
     expect(paladin.prompt).toBe(buildPrompt(card));
     expect(paladin.stillReviewFileName).toBe(
       reviewFileName("Warriors", card, CLOUDFLARE),

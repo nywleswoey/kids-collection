@@ -19,8 +19,8 @@ export interface EncodeResult {
 
 /** True when an executable can be spawned at all (not ENOENT). */
 export function executableAvailable(cmd: string): boolean {
-  const probe = spawnSync(cmd, ["-version"], { encoding: "utf8" });
-  return (probe.error as NodeJS.ErrnoException | undefined)?.code !== "ENOENT";
+  const { error }: { error?: NodeJS.ErrnoException } = spawnSync(cmd, ["-version"], { encoding: "utf8" });
+  return error?.code !== "ENOENT";
 }
 
 /** Injected so tests never spawn the real `img2webp` process. */

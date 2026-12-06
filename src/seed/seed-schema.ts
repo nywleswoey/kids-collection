@@ -81,7 +81,7 @@ export const themeSeedSchema = z
 
     // FR3 — exactly 15 common / 8 rare / 5 epic / 2 legendary.
     const found = zeroRarityCount();
-    for (const card of theme.cards) found[card.rarity as Rarity]++;
+    for (const card of theme.cards) found[card.rarity]++;
     const off = RARITIES.filter((r) => found[r] !== RARITY_PYRAMID[r]);
     if (off.length > 0) {
       const expected = RARITIES.map((r) => RARITY_PYRAMID[r]).join("/");

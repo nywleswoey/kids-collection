@@ -9,7 +9,7 @@ export function inMemoryTicketGrantStore(): TicketGrantStore {
   let seq = 0;
 
   return {
-    async record(childId, column, amount, source, grantedBy) {
+    record(childId, column, amount, source, grantedBy) {
       rows.push({
         id: `g${++seq}`,
         childId,
@@ -19,13 +19,16 @@ export function inMemoryTicketGrantStore(): TicketGrantStore {
         grantedBy,
         createdAt: new Date(Date.now() + seq),
       });
+      return Promise.resolve();
     },
 
-    async recentForChild(childId, limit) {
-      return rows
-        .filter((r) => r.childId === childId)
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-        .slice(0, limit);
+    recentForChild(childId, limit) {
+      return Promise.resolve(
+        rows
+          .filter((r) => r.childId === childId)
+          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+          .slice(0, limit),
+      );
     },
   };
 }

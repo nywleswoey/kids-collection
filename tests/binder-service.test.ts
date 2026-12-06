@@ -13,14 +13,14 @@ function card(id: string, themeId: string, rarity: Rarity = "common"): Card {
 function fakeCatalog(cards: Card[], themes: Theme[]): Catalog {
   const byId = new Map(cards.map((c) => [c.id, c]));
   return {
-    async listCards(themeId?: string) {
-      return themeId ? cards.filter((c) => c.themeId === themeId) : cards;
+    listCards(themeId?: string) {
+      return Promise.resolve(themeId ? cards.filter((c) => c.themeId === themeId) : cards);
     },
-    async getCard(id) {
-      return byId.get(id) ?? null;
+    getCard(id) {
+      return Promise.resolve(byId.get(id) ?? null);
     },
-    async listThemes() {
-      return themes;
+    listThemes() {
+      return Promise.resolve(themes);
     },
   };
 }
@@ -69,11 +69,11 @@ describe("makeBinderService card order (#123)", () => {
     const collections = inMemoryCollectionStore({ kid: { l: 1 } });
     const service = makeBinderService({
       collections,
-      catalog: fakeCatalog(shuffled, [THEMES[0]!]),
+      catalog: fakeCatalog(shuffled, [THEMES[0]]),
     });
 
     const binder = await service.getBinder("kid");
-    const section = binder.themes[0]!;
+    const section = binder.themes[0];
 
     expect(section.cards.map((c) => c.card.id)).toEqual(["c1", "c2", "r", "e", "l"]);
     expect(section.cards.map((c) => c.card.rarity)).toEqual([
@@ -90,15 +90,15 @@ describe("makeBinderService card order (#123)", () => {
     const forwards = [card("z", "t1", "legendary"), card("a", "t1", "legendary")];
     const one = await makeBinderService({
       collections,
-      catalog: fakeCatalog(forwards, [THEMES[0]!]),
+      catalog: fakeCatalog(forwards, [THEMES[0]]),
     }).getBinder("kid");
     const other = await makeBinderService({
       collections,
-      catalog: fakeCatalog([...forwards].reverse(), [THEMES[0]!]),
+      catalog: fakeCatalog([...forwards].reverse(), [THEMES[0]]),
     }).getBinder("kid");
 
-    expect(coverCard(one.themes[0]!)!.card.id).toBe("a");
-    expect(coverCard(other.themes[0]!)!.card.id).toBe("a");
+    expect(coverCard(one.themes[0])!.card.id).toBe("a");
+    expect(coverCard(other.themes[0])!.card.id).toBe("a");
   });
 });
 

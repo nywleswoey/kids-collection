@@ -197,7 +197,7 @@ export function judgeCard(opts: JudgeCardOptions): JudgeOutcome {
   const { candidates } = opts;
   if (candidates.length === 0) return { status: "missing" };
   if (candidates.length === 1) {
-    return { status: "single", winner: candidates[0]!.providerId, reason: "only candidate available" };
+    return { status: "single", winner: candidates[0].providerId, reason: "only candidate available" };
   }
 
   const key = candidateCacheKey(candidates);

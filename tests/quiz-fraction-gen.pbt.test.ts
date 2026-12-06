@@ -69,7 +69,7 @@ describe("fraction-gen (Inc25 FR11/FR12)", () => {
           const parsed = q.options.map(parseFrac).filter((f) => f !== null);
           for (let i = 0; i < parsed.length; i++) {
             for (let j = i + 1; j < parsed.length; j++) {
-              expect(sameValue(parsed[i]!, parsed[j]!)).toBe(false);
+              expect(sameValue(parsed[i], parsed[j])).toBe(false);
             }
           }
         }

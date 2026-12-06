@@ -11,14 +11,14 @@ function card(id: string, themeId: string): Card {
 
 function fakeCatalog(cards: Card[], themes: Theme[]): Catalog {
   return {
-    async listCards() {
-      return cards;
+    listCards() {
+      return Promise.resolve(cards);
     },
-    async getCard(id) {
-      return cards.find((c) => c.id === id) ?? null;
+    getCard(id) {
+      return Promise.resolve(cards.find((c) => c.id === id) ?? null);
     },
-    async listThemes() {
-      return themes;
+    listThemes() {
+      return Promise.resolve(themes);
     },
   };
 }

@@ -37,7 +37,7 @@ function seed(themes: { name: string; cards: string[] }[]): SeedFile {
         sourceUrl: "https://example.com",
       })),
     })),
-  } as SeedFile;
+  };
 }
 
 /** What `--sync` does with a seed file's pruning: per-theme card prune, then

@@ -30,7 +30,7 @@ const cardsArb = fc
     ),
   )
   .map(([ids, rarities, names, owns]) =>
-    ids.map((id, i) => bcard(id, rarities[i]!, names[i]!, owns[i]!)),
+    ids.map((id, i) => bcard(id, rarities[i], names[i], owns[i])),
   );
 
 function key(c: BinderCard) {
@@ -98,7 +98,7 @@ describe("orderCategoryCards (#123 - rarity ascending, then name, then id)", () 
           RARITIES.indexOf(c.card.rarity),
         );
         for (let i = 1; i < ranks.length; i += 1) {
-          expect(ranks[i]!).toBeGreaterThanOrEqual(ranks[i - 1]!);
+          expect(ranks[i]).toBeGreaterThanOrEqual(ranks[i - 1]);
         }
       }),
     );

@@ -41,7 +41,7 @@ describe("planPokemonAnimEntries", () => {
   it("resolves the still's review filename and the drop-folder filename", () => {
     const entries = planPokemonAnimEntries(seed);
     const pikachu = entries.find((e) => e.card === "Pikachu")!;
-    const card = seed.themes[0]!.cards[0]!;
+    const card = seed.themes[0].cards[0];
     expect(pikachu.prompt).toBe(buildPrompt(card));
     expect(pikachu.stillReviewFileName).toBe(reviewFileName("Kanto Pokémon", card, POKEAPI));
     expect(pikachu.fileName).toBe(

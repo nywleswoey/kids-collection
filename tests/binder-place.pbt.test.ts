@@ -39,8 +39,8 @@ const sectionsArb = fc
 const placeArb: fc.Arbitrary<Place> = fc.oneof(
   fc.constant(HUB),
   fc.constant(BURN),
-  themeIdArb.map((themeId) => ({ kind: "category", themeId }) as Place),
-  fc.constant({ kind: "franchise", key: "pokemon" } as Place),
+  themeIdArb.map((themeId): Place => ({ kind: "category", themeId })),
+  fc.constant<Place>({ kind: "franchise", key: "pokemon" }),
 );
 
 describe("parsePlace (#108 one place, in the URL)", () => {

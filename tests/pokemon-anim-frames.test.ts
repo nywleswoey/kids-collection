@@ -30,7 +30,7 @@ describe("synthesizeFrames", () => {
     const frames = await synthesizeFrames(artwork, "water", 128, 6);
 
     expect(frames).toHaveLength(6);
-    const meta = await sharp(frames[0]!).metadata();
+    const meta = await sharp(frames[0]).metadata();
     expect(meta.width).toBe(128);
     expect(meta.height).toBe(128);
   });
@@ -39,8 +39,8 @@ describe("synthesizeFrames", () => {
     const artwork = await sampleArtwork();
     const frames = await synthesizeFrames(artwork, "psychic");
 
-    const first = await sharp(frames[0]!).raw().toBuffer();
-    const quarter = await sharp(frames[Math.floor(FRAME_COUNT / 4)]!).raw().toBuffer();
+    const first = await sharp(frames[0]).raw().toBuffer();
+    const quarter = await sharp(frames[Math.floor(FRAME_COUNT / 4)]).raw().toBuffer();
     expect(Buffer.compare(first, quarter)).not.toBe(0);
   });
 
