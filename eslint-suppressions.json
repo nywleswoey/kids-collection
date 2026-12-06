@@ -1,19 +1,4 @@
 {
-  "app/global-error.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "app/play/learn/[topicId]/page.tsx": {
-    "react-hooks/purity": {
-      "count": 1
-    }
-  },
-  "app/play/learn/page.tsx": {
-    "react-hooks/purity": {
-      "count": 1
-    }
-  },
   "scripts/seed/index.ts": {
     "@typescript-eslint/switch-exhaustiveness-check": {
       "count": 1
@@ -39,16 +24,6 @@
       "count": 3
     }
   },
-  "src/features/auth/PostHogIdentitySync.tsx": {
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    }
-  },
-  "src/features/binder/SetCompleteCelebration.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
   "src/features/profiles/actions.ts": {
     "@typescript-eslint/await-thenable": {
       "count": 2
@@ -56,11 +31,6 @@
   },
   "src/features/pull/EasterEggPicker.tsx": {
     "@typescript-eslint/no-misused-promises": {
-      "count": 1
-    }
-  },
-  "src/features/pull/PullButton.tsx": {
-    "react-hooks/set-state-in-effect": {
       "count": 1
     }
   },
@@ -72,11 +42,6 @@
   "src/features/pull/pull-service.ts": {
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
-    }
-  },
-  "src/features/rewards/CollectionRewardModal.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 2
     }
   },
   "src/lib/form.ts": {
@@ -107,29 +72,6 @@
   },
   "src/seed/pool-reads.ts": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "src/shared/anim/Asteroids.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 2
-    }
-  },
-  "src/shared/anim/useOneShotBurst.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "src/shared/anim/useReducedMotion.ts": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "src/shared/sound/SoundProvider.tsx": {
-    "react-hooks/refs": {
-      "count": 1
-    },
-    "react-hooks/set-state-in-effect": {
       "count": 1
     }
   },

@@ -154,6 +154,17 @@ describe("makeQuizService reads", () => {
     expect(OFFERED.filter((t) => yesterday.includes(t))).toEqual([]);
   });
 
+  it("todaysTopics and isOfferedToday agree with the topics buildQuiz serves", async () => {
+    const { service } = setup();
+    expect(service.todaysTopics("kid", NOW).map((t) => t.id)).toEqual(OFFERED);
+    for (const topic of OFFERED) {
+      expect(service.isOfferedToday("kid", topic, NOW)).toBe(true);
+      expect((await service.buildQuiz("kid", topic, NOW)).topic).toBe(topic);
+    }
+    expect(service.isOfferedToday("kid", NOT_OFFERED, NOW)).toBe(false);
+    expect(service.todaysTopics("kid", NOW + 24 * 3600_000).map((t) => t.id)).toEqual(dailyTopics("kid", DAY + 1));
+  });
+
   it("buildQuiz pins the served question ids into the signed offer (FR16)", async () => {
     const { service } = setup();
     const built = await service.buildQuiz("kid", TOPIC, NOW);

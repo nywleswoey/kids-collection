@@ -19,7 +19,7 @@ export function PostHogIdentitySync({ userId, email, name }: Props) {
       email,
       ...(name ? { name } : {}),
     });
-  }, [userId]);
+  }, [userId, email, name]);
 
   return null;
 }

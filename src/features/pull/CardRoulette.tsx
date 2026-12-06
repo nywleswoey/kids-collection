@@ -67,7 +67,7 @@ export function CardRoulette({
       cancelled = true;
       timers.forEach(clearTimeout);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one spin per final card; a parent re-render (a new onDone, a sound toggle) must not restart it; useEffectEvent would fix it but is missing from Next 15's bundled React (TOT-101)
   }, [finalCard.id]);
 
   return (

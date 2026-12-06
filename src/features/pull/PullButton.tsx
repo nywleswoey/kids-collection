@@ -52,14 +52,14 @@ function isPackOutcome(
 export function PullButton({
   childId,
   initialBalance,
-  flashPool = [],
+  flashPool,
   themes = [],
   moreThemes = [],
   easterEggTickets = 0,
 }: {
   childId: string;
   initialBalance: number;
-  flashPool?: FlashCard[];
+  flashPool: FlashCard[];
   themes?: { id: string; name: string }[];
   /** Older categories, hidden from the chip row but still choosable (#kcmg).
    *  Carries `provider` (unlike `themes`) so the picker can group Pokémon
@@ -135,19 +135,6 @@ export function PullButton({
   const askParent = balance <= 0 && eggs <= 0;
   const hasEggs = eggs > 0;
 
-  // First-duplicate sacrifice hint (Inc13 FR4). Fire once the reveal is on
-  // screen (after any roulette) for a normal-pull duplicate the child hasn't
-  // been taught about yet.
-  useEffect(() => {
-    if (cycling) return;
-    if (!outcome || outcome.outOfTokens || outcome.easterEgg) return;
-    if (isPackOutcome(outcome)) return; // packs get their own duplicate badges, not this one-time hint
-    if (!outcome.isDuplicate) return;
-    if (hasSeenSacrificeHint(childId)) return;
-    markSacrificeHintSeen(childId);
-    setHintCardId(outcome.card.id);
-  }, [outcome, cycling, childId]);
-
   // Soft chime as the token counter rolls after a pull.
   useEffect(() => {
     if (balance !== prevBalance.current) {
@@ -164,8 +151,7 @@ export function PullButton({
     for (const card of boundedFlashPool(flashPool)) {
       preloadCardImage(card.imageUrl, FLASH_DIM, "low");
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [flashPool]);
 
   // Shared launch flow for both pull kinds (normal, Easter Egg ticket): sound
   // cues, reset the picker, then dispatch. On success a normal card pull kicks off
@@ -271,6 +257,16 @@ export function PullButton({
   // Inc19: redeem the unified Easter Egg ticket → weighted-roll pick-1-of-5.
   function doEasterEgg() {
     runPull(() => pullEasterEggAction(), "easter_egg");
+  }
+
+  // The roulette has landed and the single-card reveal is on screen. Packs and
+  // eggs never spin, so only a normal pull reaches here. First-duplicate
+  // sacrifice hint (Inc13 FR4) for a child who hasn't been taught it yet.
+  function onRouletteDone(cardId: string, isDuplicate: boolean) {
+    setCycling(false);
+    if (!isDuplicate || hasSeenSacrificeHint(childId)) return;
+    markSacrificeHintSeen(childId);
+    setHintCardId(cardId);
   }
 
   // On a successful egg claim, decrement the Easter Egg ticket if one was spent.
@@ -466,7 +462,7 @@ export function PullButton({
             key={outcome.card.id + "-roulette"}
             finalCard={outcome.card}
             pool={flashPool}
-            onDone={() => setCycling(false)}
+            onDone={() => onRouletteDone(outcome.card.id, outcome.isDuplicate)}
           />
         ) : (
           <div className="flex flex-col items-center gap-3" data-testid="pull-result">

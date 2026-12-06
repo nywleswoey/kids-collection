@@ -41,7 +41,7 @@ export function RevealCard({ card }: { card: CardType }) {
       clearTimeout(t1);
       clearTimeout(t2);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one reveal per card; a parent re-render (a sound toggle) must not restart the flip; useEffectEvent would fix it but is missing from Next 15's bundled React (TOT-101)
   }, [card.id]);
 
   if (done) {

@@ -1,10 +1,7 @@
 import Link from "next/link";
 import { requireActivePlayer } from "@/features/profiles/active-profile";
-import { getTopic } from "@/features/quiz/topics";
-import { dailyTopics } from "@/features/quiz/daily-topics";
-import { sgtDayKey } from "@/features/quiz/cap";
 import { quizService } from "@/features/quiz/quiz-service.prod";
-import type { QuizSubject, Topic } from "@/features/quiz/types";
+import type { QuizSubject } from "@/features/quiz/types";
 
 const GROUPS: { subject: QuizSubject; label: string; emoji: string }[] = [
   { subject: "math", label: "Maths", emoji: "🔢" },
@@ -19,9 +16,7 @@ export default async function LearnPage() {
   // Inc25 FR8: three topics a day, chosen for the child — not all ten. Derived,
   // not stored, so it can't reroll on refresh. The route and buildQuiz call the
   // same function, so picker, URL and gate cannot drift apart.
-  const todays = dailyTopics(child.id, sgtDayKey(Date.now()))
-    .map(getTopic)
-    .filter((t): t is Topic => t !== undefined);
+  const todays = quizService.todaysTopics(child.id);
 
   return (
     <main

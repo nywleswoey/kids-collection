@@ -10,14 +10,15 @@ import { useReducedMotion } from "./useReducedMotion";
  */
 export function useOneShotBurst(fire: number, durationMs: number): boolean {
   const reduced = useReducedMotion();
-  const [active, setActive] = useState(false);
+  // The last `fire` whose burst ran its course. A bumped `fire` differs from
+  // it, so the burst shows in the same render as the bump.
+  const [spentFire, setSpentFire] = useState(0);
 
   useEffect(() => {
     if (!fire || reduced) return;
-    setActive(true);
-    const t = setTimeout(() => setActive(false), durationMs);
+    const t = setTimeout(() => setSpentFire(fire), durationMs);
     return () => clearTimeout(t);
   }, [fire, reduced, durationMs]);
 
-  return active && !reduced;
+  return fire !== 0 && fire !== spentFire && !reduced;
 }
