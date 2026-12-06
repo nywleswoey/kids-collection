@@ -6,9 +6,9 @@
 import { storageGet, storageSet } from "@/lib/storage";
 
 /** localStorage key for sound effects setting. */
-export const SFX_KEY = "kc.snd.sfx";
+const SFX_KEY = "kc.snd.sfx";
 /** localStorage key for background music setting. */
-export const BGM_KEY = "kc.snd.bgm";
+const BGM_KEY = "kc.snd.bgm";
 
 function read(key: string, fallback: boolean): boolean {
   const v = storageGet("localStorage", key);

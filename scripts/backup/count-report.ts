@@ -29,7 +29,7 @@ export interface CountDiff {
 }
 
 /** `schema.table` — the identity used for all comparisons. */
-export function qualifiedName(c: TableCount): string {
+function qualifiedName(c: TableCount): string {
   return `${c.schema}.${c.table}`;
 }
 

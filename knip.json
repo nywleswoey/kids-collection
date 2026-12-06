@@ -1,5 +1,4 @@
 {
-  "entry": ["scripts/lint/knip-baseline.mjs"],
-  "ignore": ["archive/**", ".claude/**"],
+  "ignore": ["archive/**"],
   "ignoreBinaries": ["pg_isready", "psql", "img2webp", "pbcopy", "grok", "ffmpeg"]
 }

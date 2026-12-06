@@ -45,7 +45,7 @@ export function assertOk(providerId: string, res: { status: number; ok: boolean;
 }
 
 /** Parse a Retry-After header (seconds) into ms; undefined if absent/unparseable. */
-export function parseRetryAfter(headers?: Headers): number | undefined {
+function parseRetryAfter(headers?: Headers): number | undefined {
   const raw = headers?.get?.("retry-after");
   if (!raw) return undefined;
   const secs = Number(raw);

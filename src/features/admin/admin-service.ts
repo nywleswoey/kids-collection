@@ -40,5 +40,3 @@ export function makeAdminService({ profiles, collections, catalog }: AdminDeps) 
 
   return { getAdminOverview };
 }
-
-export type AdminService = ReturnType<typeof makeAdminService>;

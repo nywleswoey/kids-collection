@@ -212,5 +212,3 @@ export function makeQuizService({ quiz, children }: QuizDeps) {
 
   return { buildQuiz, submitQuiz, getQuizActivity, topicsAwardedToday };
 }
-
-export type QuizService = ReturnType<typeof makeQuizService>;

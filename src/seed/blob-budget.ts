@@ -134,7 +134,7 @@ export interface WeightSummary {
  * `provenance.model`: a fact nobody has witnessed is reported as absent, never
  * back-filled from a neighbouring lane's number.
  */
-export interface LaneProjection {
+interface LaneProjection {
   id: string;
   perCardBytes: number | null;
   themes: number | null;
@@ -153,7 +153,7 @@ export interface BlobBudget {
 }
 
 /** A lane, as far as this module needs to know it. */
-export interface WeighedLane {
+interface WeighedLane {
   id: string;
   typicalCardBytes?: number;
 }
@@ -235,7 +235,7 @@ export function buildBlobBudget(input: BlobBudgetInput): BlobBudget {
 }
 
 /** One page of `list()`, as much of it as this module reads. */
-export interface StorePage {
+interface StorePage {
   blobs: readonly StoredObject[];
   cursor?: string;
 }

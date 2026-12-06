@@ -26,7 +26,7 @@
  */
 import type { JudgeOutcome } from "./judge";
 
-export interface JudgeTableCandidate {
+interface JudgeTableCandidate {
   providerId: string;
   /** Review-dir-relative file name, or undefined when this provider has no candidate at all. */
   fileName?: string;

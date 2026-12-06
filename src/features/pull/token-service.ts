@@ -68,5 +68,3 @@ export function makeTokenService({ children, grants }: TokenDeps) {
 
   return { getBalance, getEasterEggBalance, grant, grantEasterEgg };
 }
-
-export type TokenService = ReturnType<typeof makeTokenService>;

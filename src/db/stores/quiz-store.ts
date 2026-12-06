@@ -1,7 +1,7 @@
 import type { QuizCompletionRow } from "@/db/schema";
 
 /** A recorded quiz attempt (no id/createdAt — the store stamps those). */
-export interface QuizCompletionInput {
+interface QuizCompletionInput {
   childId: string;
   topic: string;
   correct: number;
@@ -47,7 +47,7 @@ export interface QuizStore {
 }
 
 /** One "these were answered" write. `reset` restarts the topic's cycle. */
-export interface SeenQuestionsInput {
+interface SeenQuestionsInput {
   childId: string;
   topic: string;
   questionIds: string[];

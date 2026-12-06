@@ -89,5 +89,3 @@ export function makeProfileService({ profiles }: ProfileDeps) {
     listArchivedProfiles,
   };
 }
-
-export type ProfileService = ReturnType<typeof makeProfileService>;

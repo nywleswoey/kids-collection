@@ -38,7 +38,7 @@ export interface JudgeVerdict {
 }
 
 /** One cache entry: the verdict, plus when it was recorded (informational only). */
-export interface JudgeCacheEntry extends JudgeVerdict {
+interface JudgeCacheEntry extends JudgeVerdict {
   judgedAt: string;
 }
 
@@ -101,7 +101,7 @@ export function serializeJudgeCache(cache: JudgeCache): string {
 }
 
 /** The runbook's rejection criteria (Step 6's screening list, kid-safety subset) — see NEW-THEME-RUNBOOK.md. */
-export const JUDGE_REJECTION_CRITERIA: readonly string[] = [
+const JUDGE_REJECTION_CRITERIA: readonly string[] = [
   "text baked into the image",
   "a frame or border around the subject",
   "a blank or black frame (a failed render)",

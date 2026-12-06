@@ -2,7 +2,7 @@ import type { Rarity } from "@/lib/types";
 
 /** Where a ticket-given event came from — see ticket-grant-store.ts and
  *  quiz_completions.awarded for the two underlying sources. */
-export type TicketGivenSource = "admin" | "sacrifice" | "quiz";
+type TicketGivenSource = "admin" | "sacrifice" | "quiz";
 
 interface ActivityEventBase {
   /** The child whose log this event belongs to (both sides of a trade get
@@ -13,7 +13,7 @@ interface ActivityEventBase {
   at: string;
 }
 
-export interface TicketGivenEvent extends ActivityEventBase {
+interface TicketGivenEvent extends ActivityEventBase {
   type: "ticket_given";
   ticket: "pullTokens" | "easterEggTickets";
   amount: number;
@@ -23,7 +23,7 @@ export interface TicketGivenEvent extends ActivityEventBase {
   detail: string | null;
 }
 
-export interface CardReceivedEvent extends ActivityEventBase {
+interface CardReceivedEvent extends ActivityEventBase {
   type: "card_received";
   via: "pull" | "easter_egg";
   /** Which balance was spent — an easter egg can cost either (a random egg
@@ -36,7 +36,7 @@ export interface CardReceivedEvent extends ActivityEventBase {
   isDuplicate: boolean;
 }
 
-export interface BonusCardEvent extends ActivityEventBase {
+interface BonusCardEvent extends ActivityEventBase {
   type: "bonus_card";
   cardId: string;
   cardName: string;
@@ -44,7 +44,7 @@ export interface BonusCardEvent extends ActivityEventBase {
   themeId: string;
 }
 
-export interface TradeEvent extends ActivityEventBase {
+interface TradeEvent extends ActivityEventBase {
   type: "trade";
   gaveCardId: string;
   gaveCardName: string;

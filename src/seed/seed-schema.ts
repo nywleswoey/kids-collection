@@ -30,7 +30,7 @@ export const RARITY_PYRAMID: Record<Rarity, number> = {
 };
 
 /** Zod schema for a single card in the seed file. */
-export const seedCardSchema = z.object({
+const seedCardSchema = z.object({
   name: z.string().trim().min(1),
   rarity: z.enum(RARITIES),
   // <=120 chars: readable by a 7-year-old and fits the card face (FR5).
@@ -62,7 +62,7 @@ export const seedCardSchema = z.object({
 });
 
 /** Zod schema for a theme in the seed file (30 cards in pyramid shape). */
-export const themeSeedSchema = z
+const themeSeedSchema = z
   .object({
     name: z.string().trim().min(1),
     cards: z.array(seedCardSchema),

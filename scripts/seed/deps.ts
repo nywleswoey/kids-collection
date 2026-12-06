@@ -32,7 +32,7 @@ import {
 import { previewPrune } from "@/seed/blast-radius";
 import { confirmDestructive } from "./guard";
 
-export const SEED_PATH = join(process.cwd(), "seed-content", "cards.json");
+const SEED_PATH = join(process.cwd(), "seed-content", "cards.json");
 export const REVIEW_DIR = join(process.cwd(), "seed-content", "review");
 /** Committed, generated, never hand-edited — see `src/seed/provenance.ts` (#75). */
 export const PROVENANCE_PATH = join(process.cwd(), "seed-content", "provenance.json");

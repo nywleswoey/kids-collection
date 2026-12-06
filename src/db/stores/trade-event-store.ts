@@ -1,6 +1,6 @@
 import type { TradeEventRow } from "@/db/schema";
 
-export interface TradeEventInput {
+interface TradeEventInput {
   aChildId: string;
   aCardId: string;
   bChildId: string;

@@ -19,7 +19,7 @@ export type SfxName =
   | "legendaryFanfare"
   | "easterEgg";
 
-export type SfxWave = "sine" | "triangle" | "square" | "sawtooth" | "noise";
+type SfxWave = "sine" | "triangle" | "square" | "sawtooth" | "noise";
 
 export interface SfxSpec {
   /** Oscillator/noise shape. */

@@ -195,5 +195,3 @@ export function makeTradeService({ collections, catalog, rewards, profiles, trad
 
   return { listTradableCards, getTradeBoard, listFriendSummaries, executeTrade };
 }
-
-export type TradeService = ReturnType<typeof makeTradeService>;
