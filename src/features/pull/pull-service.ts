@@ -19,8 +19,6 @@ import { SACRIFICE_COST } from "./sacrifice";
 import { makeOffer, verifyOffer, type OfferPayload } from "./offer";
 import { isValidPackSize, type PackSize } from "./pack-size";
 
-export { type PackSize } from "./pack-size";
-
 /** Pick-1-of-5 easter egg: server offers choices, claimed later. */
 export interface EasterEggOutcome {
   outOfTokens: false;
