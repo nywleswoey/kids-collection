@@ -14,29 +14,9 @@
       "count": 1
     }
   },
-  "src/features/admin/unlock-action.ts": {
-    "@typescript-eslint/await-thenable": {
-      "count": 1
-    }
-  },
-  "src/features/admin/webauthn/passkey-actions.ts": {
-    "@typescript-eslint/await-thenable": {
-      "count": 3
-    }
-  },
-  "src/features/profiles/actions.ts": {
-    "@typescript-eslint/await-thenable": {
-      "count": 2
-    }
-  },
   "src/features/pull/EasterEggPicker.tsx": {
     "@typescript-eslint/no-misused-promises": {
       "count": 1
-    }
-  },
-  "src/features/pull/actions.ts": {
-    "@typescript-eslint/await-thenable": {
-      "count": 2
     }
   },
   "src/features/pull/pull-service.ts": {
@@ -46,11 +26,6 @@
   },
   "src/lib/form.ts": {
     "@typescript-eslint/no-base-to-string": {
-      "count": 1
-    }
-  },
-  "src/lib/posthog-server.ts": {
-    "@typescript-eslint/await-thenable": {
       "count": 1
     }
   },

@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { PostHog } from "posthog-node";
 
 let posthogClient: PostHog | null = null;
@@ -21,12 +22,26 @@ export function getPostHogClient(): PostHog | null {
   if (!posthogClient) {
     posthogClient = new PostHog(key, {
       host: process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "https://us.i.posthog.com",
-      flushAt: 1,
+      // No timer: events wait in the queue for `flushAfterResponse`.
       flushInterval: 0,
     });
   }
 
   return posthogClient;
+}
+
+/**
+ * Deliver everything `posthog` has queued once the response is sent. In
+ * posthog-node 3.x `flush()` returns void and `capture()` enqueues on a later
+ * microtask, so awaiting `flush()` right after `capture()` waits for nothing.
+ * `shutdownAsync()` waits for the pending capture, then sends the queue and
+ * waits for the reply; the client stays usable after it. That holds only while
+ * `flushAt` is above 1: at 1 the capture starts its own send, which
+ * `shutdownAsync()` does not wait for. `after` keeps a serverless function
+ * alive for the send without holding up the response.
+ */
+export function flushAfterResponse(posthog: PostHog): void {
+  after(() => posthog.shutdownAsync());
 }
 
 /**
@@ -54,10 +69,10 @@ function isNextControlFlowError(error: unknown): boolean {
  * groups by `$exception_list` type/value and shows the raw server stack on the
  * event.
  */
-export async function captureServerException(
+export function captureServerException(
   error: unknown,
   context: { distinctId?: string; action?: string },
-): Promise<void> {
+): void {
   if (isNextControlFlowError(error)) return;
   const posthog = getPostHogClient();
   if (!posthog) return;
@@ -82,7 +97,7 @@ export async function captureServerException(
         ],
       },
     });
-    await posthog.flush();
+    flushAfterResponse(posthog);
   } catch {
     // Analytics must never break a request; swallow reporting failures.
   }

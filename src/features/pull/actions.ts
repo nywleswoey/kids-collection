@@ -2,7 +2,7 @@
 
 import { withParent, withActiveChild } from "@/lib/actions";
 import { getParent } from "@/features/auth/guard";
-import { getPostHogClient } from "@/lib/posthog-server";
+import { flushAfterResponse, getPostHogClient } from "@/lib/posthog-server";
 import { peekActiveChildId } from "@/features/profiles/active-profile";
 import { pullService, prefetchPullReads } from "./pull-service.prod";
 import { tokenService } from "./token-service.prod";
@@ -129,7 +129,7 @@ export async function grantTokensAction(
     const posthog = getPostHogClient();
     if (posthog) {
       posthog.capture({ distinctId: parent.id, event: "tokens_granted", properties: { amount: Math.trunc(Number(amount)) } });
-      await posthog.flush();
+      flushAfterResponse(posthog);
     }
   }
   return newBalance;
@@ -152,7 +152,7 @@ export async function grantEasterEggTicketAction(
     const posthog = getPostHogClient();
     if (posthog) {
       posthog.capture({ distinctId: parent.id, event: "easter_egg_ticket_granted", properties: { amount: Math.trunc(Number(amount)) } });
-      await posthog.flush();
+      flushAfterResponse(posthog);
     }
   }
   return newBalance;

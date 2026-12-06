@@ -33,7 +33,7 @@ export async function withParent<T>(
     revalidateAll(paths, result);
     return result;
   } catch (error) {
-    await captureServerException(error, { distinctId: parent.id, action: label });
+    captureServerException(error, { distinctId: parent.id, action: label });
     throw error;
   }
 }
@@ -56,7 +56,7 @@ export async function withActiveChild<T>(
     revalidateAll(paths, result);
     return result;
   } catch (error) {
-    await captureServerException(error, { distinctId: child.id, action: opts?.label });
+    captureServerException(error, { distinctId: child.id, action: opts?.label });
     throw error;
   }
 }

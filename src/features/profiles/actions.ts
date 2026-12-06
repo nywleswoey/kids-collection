@@ -5,7 +5,7 @@ import { signOut as authSignOut } from "@/auth/config";
 import { withParent } from "@/lib/actions";
 import { getParent } from "@/features/auth/guard";
 import { field } from "@/lib/form";
-import { captureServerException, getPostHogClient } from "@/lib/posthog-server";
+import { captureServerException, flushAfterResponse, getPostHogClient } from "@/lib/posthog-server";
 import { profileService } from "./profile-service.prod";
 import {
   setActiveProfile,
@@ -30,7 +30,7 @@ async function captureParentEvent(
   const posthog = getPostHogClient();
   if (!posthog) return;
   posthog.capture({ distinctId: parent.id, event, properties });
-  await posthog.flush();
+  flushAfterResponse(posthog);
 }
 
 /** Select a child profile, then go to the play home. */
@@ -43,11 +43,11 @@ export async function selectProfileAction(formData: FormData): Promise<void> {
       const posthog = getPostHogClient();
       if (posthog) {
         posthog.capture({ distinctId: parent.id, event: "profile_selected" });
-        await posthog.flush();
+        flushAfterResponse(posthog);
       }
     }
   } catch (error) {
-    await captureServerException(error, { distinctId: parent?.id, action: "select_profile" });
+    captureServerException(error, { distinctId: parent?.id, action: "select_profile" });
     throw error;
   }
   redirect("/play/home");
@@ -59,7 +59,7 @@ export async function switchProfileAction(): Promise<void> {
   try {
     await clearActiveProfile();
   } catch (error) {
-    await captureServerException(error, { distinctId: parent?.id, action: "switch_profile" });
+    captureServerException(error, { distinctId: parent?.id, action: "switch_profile" });
     throw error;
   }
   redirect("/play");
@@ -126,7 +126,7 @@ export async function signOutAction(): Promise<void> {
     await clearActiveProfile();
     await authSignOut({ redirectTo: "/signin" });
   } catch (error) {
-    await captureServerException(error, { distinctId: parent?.id, action: "sign_out" });
+    captureServerException(error, { distinctId: parent?.id, action: "sign_out" });
     throw error;
   }
 }

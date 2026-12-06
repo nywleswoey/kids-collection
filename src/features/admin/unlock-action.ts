@@ -2,7 +2,7 @@
 
 import { requireParent } from "@/features/auth/guard";
 import { field } from "@/lib/form";
-import { captureServerException, getPostHogClient } from "@/lib/posthog-server";
+import { captureServerException, flushAfterResponse, getPostHogClient } from "@/lib/posthog-server";
 import { verifyPasscode, setGateCookie } from "./gate";
 import { redirect } from "next/navigation";
 
@@ -24,10 +24,10 @@ export async function unlockAdminAction(
     const posthog = getPostHogClient();
     if (posthog) {
       posthog.capture({ distinctId: parent.id, event: "admin_unlocked" });
-      await posthog.flush();
+      flushAfterResponse(posthog);
     }
   } catch (error) {
-    await captureServerException(error, { distinctId: parent.id, action: "unlock_admin" });
+    captureServerException(error, { distinctId: parent.id, action: "unlock_admin" });
     throw error;
   }
   redirect("/admin");
