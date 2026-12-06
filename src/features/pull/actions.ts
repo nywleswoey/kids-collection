@@ -2,7 +2,7 @@
 
 import { withParent, withActiveChild } from "@/lib/actions";
 import { getParent } from "@/features/auth/guard";
-import { flushAfterResponse, getPostHogClient } from "@/lib/posthog-server";
+import { captureServerEvent } from "@/lib/posthog-server";
 import { peekActiveChildId } from "@/features/profiles/active-profile";
 import { pullService, prefetchPullReads } from "./pull-service.prod";
 import { tokenService } from "./token-service.prod";
@@ -126,11 +126,7 @@ export async function grantTokensAction(
     "grant_tokens",
   );
   if (parent) {
-    const posthog = getPostHogClient();
-    if (posthog) {
-      posthog.capture({ distinctId: parent.id, event: "tokens_granted", properties: { amount: Math.trunc(Number(amount)) } });
-      flushAfterResponse(posthog);
-    }
+    captureServerEvent({ distinctId: parent.id, event: "tokens_granted", properties: { amount: Math.trunc(Number(amount)) } });
   }
   return newBalance;
 }
@@ -149,11 +145,7 @@ export async function grantEasterEggTicketAction(
     "grant_easter_egg_ticket",
   );
   if (parent) {
-    const posthog = getPostHogClient();
-    if (posthog) {
-      posthog.capture({ distinctId: parent.id, event: "easter_egg_ticket_granted", properties: { amount: Math.trunc(Number(amount)) } });
-      flushAfterResponse(posthog);
-    }
+    captureServerEvent({ distinctId: parent.id, event: "easter_egg_ticket_granted", properties: { amount: Math.trunc(Number(amount)) } });
   }
   return newBalance;
 }

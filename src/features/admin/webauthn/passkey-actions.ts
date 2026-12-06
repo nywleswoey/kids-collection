@@ -14,7 +14,7 @@ import {
 import type { AuthenticatorTransportFuture } from "@simplewebauthn/server";
 
 import { requireParent, requireFreshParent } from "@/features/auth/guard";
-import { captureServerException, flushAfterResponse, getPostHogClient } from "@/lib/posthog-server";
+import { captureServerException, captureServerEvent } from "@/lib/posthog-server";
 import { env } from "@/lib/env";
 import { pgAdminCredentialStore } from "@/db/stores/credential-store.pg";
 import { setGateCookie } from "../gate";
@@ -153,15 +153,11 @@ export async function finishPasskeyUnlockAction(
     );
     await setGateCookie();
 
-    const posthog = getPostHogClient();
-    if (posthog) {
-      posthog.capture({
+    captureServerEvent({
         distinctId: parent.id,
         event: "admin_unlocked",
         properties: { method: "passkey" },
       });
-      flushAfterResponse(posthog);
-    }
     return { ok: true };
   } catch (error) {
     captureServerException(error, {
@@ -277,11 +273,7 @@ export async function finishPasskeyEnrolAction(
     });
     if (!created) return { ok: false, reason: "duplicate" };
 
-    const posthog = getPostHogClient();
-    if (posthog) {
-      posthog.capture({ distinctId: parent.id, event: "admin_passkey_enrolled" });
-      flushAfterResponse(posthog);
-    }
+    captureServerEvent({ distinctId: parent.id, event: "admin_passkey_enrolled" });
     return { ok: true };
   } catch (error) {
     captureServerException(error, {
@@ -316,11 +308,7 @@ export async function removePasskeyAction(id: string): Promise<PasskeyResult> {
 
     await store.remove(id);
 
-    const posthog = getPostHogClient();
-    if (posthog) {
-      posthog.capture({ distinctId: parent.id, event: "admin_passkey_removed" });
-      flushAfterResponse(posthog);
-    }
+    captureServerEvent({ distinctId: parent.id, event: "admin_passkey_removed" });
     return { ok: true };
   } catch (error) {
     captureServerException(error, {

@@ -44,10 +44,8 @@ async function runAfterResponse(): Promise<void> {
 
 describe("server-side PostHog delivery", () => {
   it("sends a captured event once the response is out, and the after-response task waits for the reply", async () => {
-    const { flushAfterResponse, getPostHogClient } = await import("@/lib/posthog-server");
-    const posthog = getPostHogClient()!;
-    posthog.capture({ distinctId: "parent-1", event: "admin_unlocked" });
-    flushAfterResponse(posthog);
+    const { captureServerEvent } = await import("@/lib/posthog-server");
+    captureServerEvent({ distinctId: "parent-1", event: "admin_unlocked" });
 
     expect(afterResponse).toHaveLength(1);
     await runAfterResponse();
@@ -55,15 +53,12 @@ describe("server-side PostHog delivery", () => {
   });
 
   it("keeps the shared client usable for the next request after a flush", async () => {
-    const { flushAfterResponse, getPostHogClient } = await import("@/lib/posthog-server");
-    const posthog = getPostHogClient()!;
-    posthog.capture({ distinctId: "parent-1", event: "tokens_granted" });
-    flushAfterResponse(posthog);
+    const { captureServerEvent } = await import("@/lib/posthog-server");
+    captureServerEvent({ distinctId: "parent-1", event: "tokens_granted" });
     await runAfterResponse();
     afterResponse.length = 0;
 
-    posthog.capture({ distinctId: "parent-1", event: "profile_selected" });
-    flushAfterResponse(posthog);
+    captureServerEvent({ distinctId: "parent-1", event: "profile_selected" });
     await runAfterResponse();
     expect(acknowledged).toEqual(["tokens_granted", "profile_selected"]);
   });
