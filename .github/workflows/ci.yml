@@ -224,11 +224,8 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm typecheck
 
-      # Baselined: eslint-suppressions.json and knip-baseline.json record the
-      # findings that existed when this gate landed, and only a new one fails.
-      # A recorded finding that no longer occurs fails too, so after removing
-      # dead code or fixing a suppressed violation, refresh the file with
-      # `pnpm knip:baseline` or `pnpm lint:baseline`.
+      # Both gates are clean, so any finding fails. An intentional exception is
+      # suppressed at the line with a reason.
       - name: Lint (ESLint, type-checked rules)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm lint
