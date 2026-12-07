@@ -434,7 +434,7 @@ service, and a fake has no cascades to get wrong. The `seed --sync` pruners now 
 | Adapter contract | Shared conformance specs in `tests/contracts/`: the store specs run against the in-memory fake **and** the pg adapter; the `ImageProvider` spec runs against every provider (fixtures in `pnpm test`, live endpoints in `pnpm test:providers`) |
 | Live provider (opt-in, not in CI) | Vitest with `vitest.live.config.ts` (`pnpm test:providers`) against the real image endpoints; `retry: 0`, 180s timeout, serial |
 | Type checking | `tsc --noEmit` (`pnpm typecheck`) — with `allowJs: false`, so untyped source cannot slip in |
-| Lint and dead code | `eslint .` (`pnpm lint`) with type-checked typescript-eslint rules, and `knip` (`pnpm knip`); both clean, so any finding fails (see *CI/CD Gates*) |
+| Lint and dead code | `eslint .` (`pnpm lint`) with type-checked typescript-eslint rules, and `knip` (`pnpm knip`); both clean: errors and knip findings fail (see *CI/CD Gates*) |
 | Local DB lifecycle | `pnpm pg:up` / `pnpm pg:down` (docker compose; applies all migrations in order) |
 
 ### CI/CD Gates
@@ -512,8 +512,9 @@ matching production's major (see *Test Types*).
 
 **Lint and dead code are clean gates.** ESLint (`eslint.config.mjs`) runs type-checked typescript-eslint
 rules over the whole project, and knip reports unused files, exports and dependencies. Both exit 0 on the
-whole project and run in `fast-gate`, so any finding fails. There is no baseline or suppressions file: an
-intentional exception is suppressed at the line with a reason. `next build` runs Next's own ESLint pass.
+whole project and run in `fast-gate`: an ESLint error or a knip finding fails, warnings print but pass. There
+is no baseline or suppressions file: an intentional ESLint exception is disabled at the line with a reason, and
+knip exceptions go in `knip.json`. `next build` runs Next's own ESLint pass.
 
 > ✅ **Why this mattered**: Property-Based Testing is a **blocking** constraint carried from the Business
 > role, and it used to be enforced only by developer discipline. It is now enforced by mechanism:
