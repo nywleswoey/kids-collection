@@ -17,7 +17,6 @@
 import { count, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { themes, cards } from "@/db/schema";
-import type { Rarity } from "@/lib/types";
 import { cardKey } from "./publish-plan";
 import type { PublishedCount } from "./completeness";
 

@@ -70,7 +70,7 @@ function parseString(text: string, i: number): StringNode {
     }
     j++;
   }
-  return { type: "string", start, end: j, value: JSON.parse(text.slice(start, j)) };
+  return { type: "string", start, end: j, value: JSON.parse(text.slice(start, j)) as string };
 }
 
 function parseValue(text: string, i: number): JNode {

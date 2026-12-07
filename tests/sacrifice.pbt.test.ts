@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fc from "fast-check";
 import { nextTier, pickUpgradeCard } from "@/features/pull/sacrifice";
-import { RARITIES, type Card, type Rarity } from "@/lib/types";
+import { RARITIES, type Card } from "@/lib/types";
 
 const cardArb = (i: number) =>
   fc.record({

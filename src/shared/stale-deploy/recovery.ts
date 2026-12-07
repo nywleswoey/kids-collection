@@ -27,8 +27,9 @@ export const NOTICE_MS = 2_500;
 
 export function isStaleDeploymentError(error: unknown): boolean {
   try {
-    const detect = (navigation as { unstable_isUnrecognizedActionError?: unknown })
-      .unstable_isUnrecognizedActionError;
+    const detect = (
+      navigation as { unstable_isUnrecognizedActionError?: (error: unknown) => unknown }
+    ).unstable_isUnrecognizedActionError;
     return typeof detect === "function" && detect(error) === true;
   } catch {
     return false;
@@ -50,10 +51,10 @@ export type StaleRecovery = {
    * and show nothing of its own). Otherwise returns false: handle it as usual.
    * Idempotent while a reload is pending, so effects that run twice are safe.
    */
-  recover(error: unknown): boolean;
+  recover: (error: unknown) => boolean;
   /** True from `recover` returning true until the page unloads. */
-  isReloading(): boolean;
-  subscribe(listener: () => void): () => void;
+  isReloading: () => boolean;
+  subscribe: (listener: () => void) => () => void;
 };
 
 export function createStaleRecovery(

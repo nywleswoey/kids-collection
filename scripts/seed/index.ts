@@ -139,12 +139,8 @@ async function main() {
  * not stop them answering a question about the live pool.
  */
 export async function runSeed(command: Command, deps: SeedDeps = realSeedDeps()): Promise<number> {
-  switch (command.kind) {
-    case "check-images":
-      return checkImages(deps);
-    case "blob-budget":
-      return blobBudget(deps);
-  }
+  if (command.kind === "check-images") return checkImages(deps);
+  if (command.kind === "blob-budget") return blobBudget(deps);
 
   const seed = deps.loadSeed(); // fail-fast validation (FR2–FR5)
 

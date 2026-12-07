@@ -448,7 +448,7 @@ export function makePullService({
     prefetch?: { pool: Promise<Card[]>; owned: Promise<Set<string>> },
     packSize: PackSize = 1,
   ): Promise<PullOutcome> {
-    if (!isValidPackSize(packSize)) throw new Error(`pull: invalid packSize ${packSize}`);
+    if (!isValidPackSize(packSize)) throw new Error(`pull: invalid packSize ${String(packSize)}`);
     const prePool = prefetch?.pool ?? catalog.listCards(themeId);
     const preOwned = prefetch?.owned ?? collections.ownedCardIds(childId);
 

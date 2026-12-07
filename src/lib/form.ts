@@ -1,4 +1,5 @@
-/** Read a form field as a string, defaulting a missing value to "". */
+/** Read a form field as a string, defaulting a missing or file value to "". */
 export function field(formData: FormData, name: string): string {
-  return String(formData.get(name) ?? "");
+  const value = formData.get(name);
+  return typeof value === "string" ? value : "";
 }

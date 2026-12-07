@@ -144,8 +144,8 @@ describe("cloudflare-sdxl adapter", () => {
     let url = "";
     const provider = cloudflareSdxl({
       fetchImpl: (input, init) => {
-        url = String(input);
-        body = JSON.parse(String(init?.body));
+        url = input instanceof Request ? input.url : input.toString();
+        body = JSON.parse(init?.body as string) as Record<string, unknown>;
         return Promise.resolve(imageResponse(picturePng(768, 768)));
       },
     });
