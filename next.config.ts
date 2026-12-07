@@ -41,10 +41,6 @@ const nextConfig: NextConfig = {
   },
   // Required to support PostHog trailing slash API requests
   skipTrailingSlashRedirect: true,
-  // `pnpm lint` is the lint gate, baselined in eslint-suppressions.json. Next's
-  // own pass during `next build` reads no suppressions file, so it would fail
-  // on every recorded finding.
-  eslint: { ignoreDuringBuilds: true },
 };
 
 export default nextConfig;
