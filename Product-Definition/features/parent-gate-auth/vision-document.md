@@ -19,7 +19,7 @@ The premise needed correcting before it could be answered. The app has **two** p
 
 The "PIN" is the **second** one — a re-prompt guarding `/admin/*`, not the login. Only that gate is in
 scope. Google login, the allowlist, and the session shape are explicitly out
-(`vision-answers-history.md` → Amendment 2).
+([vision-answers-history.md](https://github.com/nywleswoey/kids-collection/blob/6920319/Product-Definition/features/parent-gate-auth/interview/business/vision-answers-history.md) → Amendment 2).
 
 And "biometric" needed correcting too: browsers never expose a fingerprint or face to a site. The real
 mechanism is **WebAuthn** — a platform or roaming authenticator performs the biometric check locally and

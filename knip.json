@@ -1,0 +1,4 @@
+{
+  "ignore": ["archive/**"],
+  "ignoreBinaries": ["pg_isready", "psql", "img2webp", "pbcopy", "grok", "ffmpeg"]
+}

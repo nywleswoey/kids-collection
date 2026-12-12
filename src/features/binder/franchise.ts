@@ -27,7 +27,7 @@ export const FRANCHISE_PROVIDERS: Record<string, string> = {
 const FRANCHISE_ID_PREFIX = "franchise:";
 
 /** The theme's franchise label, or null when its provider (or lack of one) isn't in `FRANCHISE_PROVIDERS`. */
-export function franchiseLabelForTheme(theme: Theme): string | null {
+function franchiseLabelForTheme(theme: Theme): string | null {
   return FRANCHISE_PROVIDERS[theme.provider ?? ""] ?? null;
 }
 
@@ -140,7 +140,7 @@ export function franchiseProgress(members: ThemeSection[]): {
 }
 
 /** `coverCard`'s own rule, applied over the union of every member's cards. */
-export function franchiseCards(members: ThemeSection[]): BinderCard[] {
+function franchiseCards(members: ThemeSection[]): BinderCard[] {
   return orderCategoryCards(members.flatMap((m) => m.cards));
 }
 

@@ -14,20 +14,21 @@ import type { JudgeRunner, RunJudgeResult } from "@/seed/judge";
 
 /** True when a `claude` executable can be spawned at all (not ENOENT). */
 export function claudeCliAvailable(): boolean {
-  const probe = spawnSync("claude", ["--version"], { encoding: "utf8" });
-  return (probe.error as NodeJS.ErrnoException | undefined)?.code !== "ENOENT";
+  const { error }: { error?: NodeJS.ErrnoException } = spawnSync("claude", ["--version"], { encoding: "utf8" });
+  return error?.code !== "ENOENT";
 }
 
-export function runClaudeHeadless(prompt: string, timeoutMs: number): RunJudgeResult {
+function runClaudeHeadless(prompt: string, timeoutMs: number): RunJudgeResult {
   const result = spawnSync(
     "claude",
     ["-p", prompt, "--output-format", "json", "--allowedTools", "Read", "--permission-mode", "dontAsk"],
     { timeout: timeoutMs, encoding: "utf8" },
   );
-  if ((result.error as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT") {
+  const error: NodeJS.ErrnoException | undefined = result.error;
+  if (error?.code === "ETIMEDOUT") {
     return { ok: false, timedOut: true };
   }
-  if (result.error) return { ok: false, timedOut: false, error: result.error.message };
+  if (error) return { ok: false, timedOut: false, error: error.message };
   if (result.signal) return { ok: false, timedOut: false, error: `claude killed by ${result.signal}` };
   if (result.status !== 0) {
     const output = (result.stderr || result.stdout || "").trim();

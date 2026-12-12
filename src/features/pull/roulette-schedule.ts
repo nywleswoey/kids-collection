@@ -6,7 +6,7 @@
  */
 
 /** Total spin duration (FR1). */
-export const FLASH_DURATION_MS = 2500;
+const FLASH_DURATION_MS = 2500;
 
 /** Smaller square size used for spin flashes — next.config.ts's `imageSizes`
  *  allowlist (128/256/512); full 512 is reserved for the reveal card. */

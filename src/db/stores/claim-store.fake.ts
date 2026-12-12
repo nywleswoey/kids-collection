@@ -69,19 +69,23 @@ export function inMemoryClaimStore(
       return { kind: "fresh", lease: { fence: 1 } satisfies Lease, newBalance };
     },
 
-    async read(requestId) {
+    read(requestId) {
       const row = claims.get(requestId);
-      if (!row) return null;
-      return { childId: row.childId, status: row.status, outcome: row.outcome };
+      if (!row) return Promise.resolve(null);
+      return Promise.resolve({ childId: row.childId, status: row.status, outcome: row.outcome });
     },
 
-    async takeOverIfStale(requestId, staleMs) {
+    takeOverIfStale(requestId, staleMs) {
       const row = claims.get(requestId);
-      if (!row || row.status !== "granting") return null;
-      if (now() - row.claimedAtMs < staleMs) return null;
+      if (!row || row.status !== "granting") return Promise.resolve(null);
+      if (now() - row.claimedAtMs < staleMs) return Promise.resolve(null);
       row.fence += 1;
       row.claimedAtMs = now();
-      return { lease: { fence: row.fence } satisfies Lease, spentBalance: row.spentBalance!, packSize: row.packSize };
+      return Promise.resolve({
+        lease: { fence: row.fence } satisfies Lease,
+        spentBalance: row.spentBalance!,
+        packSize: row.packSize,
+      });
     },
 
     async finishWithCardGrant(lease, requestId, childId, cardId, cardJson, newBalance) {
@@ -146,16 +150,18 @@ export function inMemoryClaimStore(
       return swept;
     },
 
-    async completedForChild(childId, limit) {
-      return [...claims.entries()]
-        .filter(([, row]) => row.childId === childId && row.status === "done")
-        .sort((a, b) => b[1].createdAtMs - a[1].createdAtMs)
-        .slice(0, limit)
-        .map(([requestId, row]) => ({
-          requestId,
-          outcome: row.outcome,
-          createdAt: new Date(row.createdAtMs),
-        }));
+    completedForChild(childId, limit) {
+      return Promise.resolve(
+        [...claims.entries()]
+          .filter(([, row]) => row.childId === childId && row.status === "done")
+          .sort((a, b) => b[1].createdAtMs - a[1].createdAtMs)
+          .slice(0, limit)
+          .map(([requestId, row]) => ({
+            requestId,
+            outcome: row.outcome,
+            createdAt: new Date(row.createdAtMs),
+          })),
+      );
     },
   };
 }

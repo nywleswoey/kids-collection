@@ -128,7 +128,7 @@ export function deriveThemePicks(opts: DeriveThemePicksOptions): ThemePicksResul
     const id = final.get(name)!;
     counts.set(id, (counts.get(id) ?? 0) + 1);
   }
-  let themeProvider = final.get(cardNames[0]!)!;
+  let themeProvider = final.get(cardNames[0])!;
   let best = 0;
   for (const name of cardNames) {
     const id = final.get(name)!;

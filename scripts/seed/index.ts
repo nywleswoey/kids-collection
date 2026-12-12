@@ -63,7 +63,7 @@
  *
  * The reason once given here — "Pollinations is non-deterministic and the request
  * carries no seed" — is wrong, and was already corrected during Inc24 itself (see
- * `archive/aidlc-v1/construction/build-and-test/increment24-vehicle-themes-build-and-test.md`
+ * https://github.com/nywleswoey/kids-collection/blob/6920319/archive/aidlc-v1/construction/build-and-test/increment24-vehicle-themes-build-and-test.md
  * §3); this header just never caught up. Re-measured in #64: the request does omit
  * the seed, but the omitted seed takes a fixed server-side default, and generation
  * is reproducible for a given model — while one model is deployed behind the prompt,
@@ -139,12 +139,8 @@ async function main() {
  * not stop them answering a question about the live pool.
  */
 export async function runSeed(command: Command, deps: SeedDeps = realSeedDeps()): Promise<number> {
-  switch (command.kind) {
-    case "check-images":
-      return checkImages(deps);
-    case "blob-budget":
-      return blobBudget(deps);
-  }
+  if (command.kind === "check-images") return checkImages(deps);
+  if (command.kind === "blob-budget") return blobBudget(deps);
 
   const seed = deps.loadSeed(); // fail-fast validation (FR2–FR5)
 

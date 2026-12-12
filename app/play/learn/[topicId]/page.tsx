@@ -1,8 +1,7 @@
 import { redirect } from "next/navigation";
 import { requireActivePlayer } from "@/features/profiles/active-profile";
 import { getTopic } from "@/features/quiz/topics";
-import { isTopicOfferedToday } from "@/features/quiz/daily-topics";
-import { sgtDayKey } from "@/features/quiz/cap";
+import { quizService } from "@/features/quiz/quiz-service.prod";
 import { QuizFlow } from "@/features/quiz/QuizFlow";
 
 export default async function TopicPage({
@@ -20,7 +19,7 @@ export default async function TopicPage({
   // is navigable. This redirect is the friendly half; the actual boundary is in
   // buildQuiz (FR10), because startQuizAction is a Server Action and so a POST
   // endpoint that a page check cannot gate.
-  if (!isTopicOfferedToday(child.id, sgtDayKey(Date.now()), topic.id)) redirect("/play/learn");
+  if (!quizService.isOfferedToday(child.id, topic.id)) redirect("/play/learn");
 
   return (
     <main

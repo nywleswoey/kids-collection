@@ -75,7 +75,7 @@ Last generated: 2026-08-03T11:16:45Z
 > That leaves room for roughly **400–700 more themes** before Blob's free tier fills — a thirty-fold
 > increase on today's pool. The limits on this project are the parent's authoring time and the
 > children's appetite, not the free tier. Full figures:
-> `archive/aidlc-v1/construction/build-and-test/increment24-vehicle-themes-build-and-test.md` §2.
+> [increment24-vehicle-themes-build-and-test.md](https://github.com/nywleswoey/kids-collection/blob/6920319/archive/aidlc-v1/construction/build-and-test/increment24-vehicle-themes-build-and-test.md) §2.
 >
 > *Recorded so it is not rediscovered*: Blob holds 13 orphaned objects (373 for 360 cards),
 > pre-existing and not created by Increment 24. `uploadImage` writes before `insertCardIfNew`, so a
@@ -181,7 +181,7 @@ anything the Technical Environment forbids, or vice versa.
 | Testing rigour | PBT is a blocking constraint | 22 PBT files + 5 dual-adapter contract specs exist, and since 2026-08-09 a **required CI check runs them on every PR** | **Aligned** — the gap that was OQ-T-2 is closed |
 | Compliance | No framework applies (private family app) | Encryption at rest and in transit; multi-tenancy on the deny list | **Aligned** — and the deny-list entry is what keeps "no framework" true |
 
-**Full QB2 vs TB2 item-by-item comparison**: `interview/technical/tech-env-answers-history.md`
+**Full QB2 vs TB2 item-by-item comparison**: [interview/technical/tech-env-answers-history.md](https://github.com/nywleswoey/kids-collection/blob/6920319/Product-Definition/interview/technical/tech-env-answers-history.md)
 §"CROSS-ROLE CHECK". TB2 was found to be a strict technical superset of QB2 — every business invariant
 has a technical restatement, and the technical role added enforcement detail without weakening any.
 

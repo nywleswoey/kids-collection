@@ -1,6 +1,7 @@
+import { join } from "node:path";
 import { describe, it, expect } from "vitest";
 import fc from "fast-check";
-import { parseSeed } from "@/seed/loader";
+import { loadSeed, parseSeed } from "@/seed/loader";
 import { CARDS_PER_THEME, RARITY_PYRAMID } from "@/seed/seed-schema";
 import { RARITIES, type Rarity } from "@/lib/types";
 
@@ -64,7 +65,7 @@ const themeArb = (i: number) =>
       name: `Theme ${i}`,
       cards: rarities.map((rarity, j) => ({
         name: `t${i}c${j}`,
-        rarity: rarity as string,
+        rarity,
         eduText: texts[j],
         imagePrompt: `subject ${i}-${j}`,
         sourceUrl: `https://example.com/${i}/${j}`,
@@ -75,7 +76,7 @@ const seedFileArb = (min = 1, max = 3) =>
   fc
     .integer({ min, max })
     .chain((n) => fc.tuple(...Array.from({ length: n }, (_, i) => themeArb(i))))
-    .map((themes) => ({ themes: themes as Theme[] }));
+    .map((themes) => ({ themes }));
 
 /** Index of some theme / some card inside a generated file. */
 const pickArb = fc.nat({ max: 0xffff });
@@ -186,9 +187,7 @@ describe("seed schema — rejected: exactly one invariant broken", () => {
 });
 
 describe("seed schema — the committed pool satisfies the rules", () => {
-  it("the real seed-content/cards.json parses (the rules are forward guards, not retro-fixes)", async () => {
-    const { loadSeed } = await import("@/seed/loader");
-    const { join } = await import("node:path");
+  it("the real seed-content/cards.json parses (the rules are forward guards, not retro-fixes)", () => {
     const seed = loadSeed(join(process.cwd(), "seed-content", "cards.json"));
     for (const theme of seed.themes) {
       expect(theme.cards.length).toBe(CARDS_PER_THEME);

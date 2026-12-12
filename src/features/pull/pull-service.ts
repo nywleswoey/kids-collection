@@ -19,8 +19,6 @@ import { SACRIFICE_COST } from "./sacrifice";
 import { makeOffer, verifyOffer, type OfferPayload } from "./offer";
 import { isValidPackSize, type PackSize } from "./pack-size";
 
-export { PACK_SIZES, isValidPackSize, type PackSize } from "./pack-size";
-
 /** Pick-1-of-5 easter egg: server offers choices, claimed later. */
 export interface EasterEggOutcome {
   outOfTokens: false;
@@ -450,7 +448,7 @@ export function makePullService({
     prefetch?: { pool: Promise<Card[]>; owned: Promise<Set<string>> },
     packSize: PackSize = 1,
   ): Promise<PullOutcome> {
-    if (!isValidPackSize(packSize)) throw new Error(`pull: invalid packSize ${packSize}`);
+    if (!isValidPackSize(packSize)) throw new Error(`pull: invalid packSize ${String(packSize)}`);
     const prePool = prefetch?.pool ?? catalog.listCards(themeId);
     const preOwned = prefetch?.owned ?? collections.ownedCardIds(childId);
 
@@ -620,5 +618,3 @@ export function makePullService({
 
   return { pull, pullBalance, pullEasterEgg, claimEasterEgg, sacrifice };
 }
-
-export type PullService = ReturnType<typeof makePullService>;

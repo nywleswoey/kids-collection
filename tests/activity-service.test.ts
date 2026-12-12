@@ -19,14 +19,16 @@ function card(id: string, name = id, rarity: Rarity = "common"): Card {
 
 function fakeCatalog(cards: Card[]): Catalog {
   return {
-    async listCards() {
-      return cards;
+    listCards() {
+      return Promise.resolve(cards);
     },
-    async getCard() {
-      throw new Error("activity log must resolve names with one listCards, not per-card getCard");
+    getCard() {
+      return Promise.reject(
+        new Error("activity log must resolve names with one listCards, not per-card getCard"),
+      );
     },
-    async listThemes() {
-      return [];
+    listThemes() {
+      return Promise.resolve([]);
     },
   };
 }
@@ -39,9 +41,7 @@ function kid(id: string, name = id): Child {
  *  else on the port is unreachable from here, so a 0-arg stub (TS allows
  *  assigning a function with fewer params than its declared type) is enough. */
 function stubClaims(rows: Array<{ requestId: string; outcome: unknown; createdAt: Date }>): ClaimStore {
-  const unused = async () => {
-    throw new Error("unused in this test");
-  };
+  const unused = () => Promise.reject(new Error("unused in this test"));
   return {
     claimAndSpend: unused,
     read: unused,
@@ -50,42 +50,36 @@ function stubClaims(rows: Array<{ requestId: string; outcome: unknown; createdAt
     finishWithRefund: unused,
     cleanupFailure: unused,
     sweepAbandoned: unused,
-    completedForChild: async () => rows,
+    completedForChild: () => Promise.resolve(rows),
   } as unknown as ClaimStore;
 }
 
 function stubOfferClaims(rows: Array<{ jti: string; outcome: unknown; createdAt: Date }>): OfferClaimStore {
   return {
-    claimOffer: async () => {
-      throw new Error("unused in this test");
-    },
-    completedForChild: async () => rows,
-  } as unknown as OfferClaimStore;
+    claimOffer: () => Promise.reject(new Error("unused in this test")),
+    completedForChild: () => Promise.resolve(rows),
+  };
 }
 
 function stubRewards(rows: RewardHistoryRow[]): RewardStore {
-  const unused = async () => {
-    throw new Error("unused in this test");
-  };
+  const unused = () => Promise.reject(new Error("unused in this test"));
   return {
     claimReward: unused,
     listPending: unused,
     markShown: unused,
-    historyForChild: async () => rows,
-  } as unknown as RewardStore;
+    historyForChild: () => Promise.resolve(rows),
+  };
 }
 
 function stubQuiz(rows: QuizCompletionRow[]): QuizStore {
-  const unused = async () => {
-    throw new Error("unused in this test");
-  };
+  const unused = () => Promise.reject(new Error("unused in this test"));
   return {
     completionsFor: unused,
     recordCompletion: unused,
     seenQuestionIds: unused,
     markQuestionsSeen: unused,
-    recentCompletions: async () => rows,
-  } as unknown as QuizStore;
+    recentCompletions: () => Promise.resolve(rows),
+  };
 }
 
 function quizRow(partial: Partial<QuizCompletionRow>): QuizCompletionRow {
@@ -122,7 +116,7 @@ function setup({ children, pulls = [], eggClaims = [], rewardRows = [], quizRows
     grants,
     trades,
     catalog: fakeCatalog(cards),
-    profiles: { async listChildren() { return children; } },
+    profiles: { listChildren() { return Promise.resolve(children); } },
   });
   return { service, grants, trades };
 }
@@ -260,7 +254,7 @@ describe("makeActivityService.getActivityLog", () => {
       grants,
       trades,
       catalog: fakeCatalog([]),
-      profiles: { async listChildren() { return [kid("a", "Alice"), kid("b", "Bob")]; } },
+      profiles: { listChildren() { return Promise.resolve([kid("a", "Alice"), kid("b", "Bob")]); } },
     });
     await grants.record("a", "pullTokens", 1, "admin", "Parent");
     await grants.record("b", "pullTokens", 2, "admin", "Parent");
@@ -285,7 +279,7 @@ describe("makeActivityService.getActivityLog", () => {
       grants,
       trades,
       catalog: fakeCatalog([card("x", "Fox"), card("y", "Owl")]),
-      profiles: { async listChildren() { return [kid("a", "Alice"), kid("b", "Bob")]; } },
+      profiles: { listChildren() { return Promise.resolve([kid("a", "Alice"), kid("b", "Bob")]); } },
     });
     await trades.record({ aChildId: "a", aCardId: "x", bChildId: "b", bCardId: "y" });
 
@@ -319,7 +313,7 @@ describe("makeActivityService.getActivityLog", () => {
       grants,
       trades,
       catalog: fakeCatalog([]),
-      profiles: { async listChildren() { return [kid("kid")]; } },
+      profiles: { listChildren() { return Promise.resolve([kid("kid")]); } },
     });
     for (let i = 0; i < 5; i++) await grants.record("kid", "pullTokens", 1, "admin", null);
 
@@ -392,7 +386,7 @@ describe("makeActivityService.getActivityLog", () => {
       grants,
       trades,
       catalog: fakeCatalog([card("c1", "Bear")]),
-      profiles: { async listChildren() { return [kid("kid")]; } },
+      profiles: { listChildren() { return Promise.resolve([kid("kid")]); } },
     });
     // Five newer ticket_given events bury the one older bonus_card event past
     // a small limit — a naive cap-then-filter would drop it entirely.

@@ -23,8 +23,8 @@ const nextConfig: NextConfig = {
     imageSizes: [128, 256, 512],
     deviceSizes: [640, 1080],
   },
-  async rewrites() {
-    return [
+  rewrites() {
+    return Promise.resolve([
       {
         source: "/ingest/static/:path*",
         destination: "https://us-assets.i.posthog.com/static/:path*",
@@ -37,7 +37,7 @@ const nextConfig: NextConfig = {
         source: "/ingest/:path*",
         destination: "https://us.i.posthog.com/:path*",
       },
-    ];
+    ]);
   },
   // Required to support PostHog trailing slash API requests
   skipTrailingSlashRedirect: true,

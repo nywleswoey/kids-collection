@@ -62,7 +62,7 @@ export function comparePoolShape(
   const shortfalls: Shortfall[] = [];
   for (const theme of seed.themes) {
     const expected = zeroRarityCount();
-    for (const card of theme.cards) expected[card.rarity as Rarity]++;
+    for (const card of theme.cards) expected[card.rarity]++;
 
     for (const rarity of RARITIES) {
       const found = actual.get(`${theme.name}${SEP}${rarity}`) ?? 0;

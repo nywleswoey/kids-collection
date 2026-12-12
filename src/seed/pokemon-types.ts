@@ -628,7 +628,7 @@ export const TYPE_BACKGROUND_PALETTE: Readonly<
 
 /** Background colour pair for a type, falling back to `normal`'s if unknown. */
 export function backgroundForType(type: string): { center: string; edge: string } {
-  return TYPE_BACKGROUND_PALETTE[type] ?? TYPE_BACKGROUND_PALETTE.normal!;
+  return TYPE_BACKGROUND_PALETTE[type] ?? TYPE_BACKGROUND_PALETTE.normal;
 }
 
 /**
@@ -637,7 +637,7 @@ export function backgroundForType(type: string): { center: string; edge: string 
  * colour on something as small as `pnpm pokemon-anim`'s sparkles. Same
  * coverage and `normal` fallback as `TYPE_BACKGROUND_PALETTE`.
  */
-export const TYPE_ACCENT_COLORS: Readonly<Record<string, string>> = {
+const TYPE_ACCENT_COLORS: Readonly<Record<string, string>> = {
   normal: "#a8a878",
   fire: "#f08030",
   water: "#6890f0",
@@ -660,5 +660,5 @@ export const TYPE_ACCENT_COLORS: Readonly<Record<string, string>> = {
 
 /** Accent colour for a type, falling back to `normal`'s if unknown. */
 export function accentColorForType(type: string): string {
-  return TYPE_ACCENT_COLORS[type] ?? TYPE_ACCENT_COLORS.normal!;
+  return TYPE_ACCENT_COLORS[type] ?? TYPE_ACCENT_COLORS.normal;
 }

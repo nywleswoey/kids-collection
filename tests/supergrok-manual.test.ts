@@ -79,15 +79,15 @@ describe("supergrok-manual drop folder", () => {
     const entries = planManualBrief(themes, planned);
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatchObject({ theme: "Warriors", card: "Longbowman" });
-    expect(entries[0]!.prompt).toBe(buildPrompt(themes[0]!.cards[0]!));
-    expect(entries[0]!.fileName).toBe(
-      `${manualDropStem("Warriors", "Longbowman", entries[0]!.prompt)}.png`,
+    expect(entries[0].prompt).toBe(buildPrompt(themes[0].cards[0]));
+    expect(entries[0].fileName).toBe(
+      `${manualDropStem("Warriors", "Longbowman", entries[0].prompt)}.png`,
     );
 
     const brief = renderManualBrief(entries);
     expect(brief).toContain("## 1. Longbowman");
-    expect(brief).toContain(entries[0]!.prompt);
-    expect(brief).toContain(entries[0]!.fileName);
+    expect(brief).toContain(entries[0].prompt);
+    expect(brief).toContain(entries[0].fileName);
     expect(brief).not.toContain("Paladin");
   });
 
@@ -202,7 +202,7 @@ describe("supergrok-manual drop folder", () => {
       abandoned: false,
     });
     expect(saved).toHaveLength(1);
-    expect(readImageSize(saved[0]!.bytes)).toMatchObject({
+    expect(readImageSize(saved[0].bytes)).toMatchObject({
       width: 768,
       height: 768,
       format: "png",

@@ -67,9 +67,6 @@ import { pokeapiOfficialArtwork } from "./pokeapi-official-artwork";
 import type { ImageProvider } from "./provider";
 
 export * from "./provider";
-export { cloudflareSdxl } from "./cloudflare-sdxl";
-export { supergrokManual } from "./supergrok-manual";
-export { pokeapiOfficialArtwork } from "./pokeapi-official-artwork";
 
 /** Every provider that exists. Adding or removing one is a reviewable code change. */
 export const PROVIDERS: readonly ImageProvider[] = [

@@ -18,14 +18,14 @@ function card(id: string, rarity: Rarity, themeId = "t1"): Card {
 function fakeCatalog(cards: Card[]): Catalog {
   const byId = new Map(cards.map((c) => [c.id, c]));
   return {
-    async listCards() {
-      return cards;
+    listCards() {
+      return Promise.resolve(cards);
     },
-    async getCard(id) {
-      return byId.get(id) ?? null;
+    getCard(id) {
+      return Promise.resolve(byId.get(id) ?? null);
     },
-    async listThemes() {
-      return [];
+    listThemes() {
+      return Promise.resolve([]);
     },
   };
 }
@@ -35,9 +35,9 @@ function recordingRewards(): RewardGranter & { calls: Array<[string, string[]]> 
   const calls: Array<[string, string[]]> = [];
   return {
     calls,
-    async grantCompletionRewards(childId, addedCardIds) {
+    grantCompletionRewards(childId, addedCardIds) {
       calls.push([childId, addedCardIds]);
-      return [];
+      return Promise.resolve([]);
     },
   };
 }
@@ -64,7 +64,7 @@ function setup(
     collections,
     catalog: fakeCatalog(cards),
     rewards,
-    profiles: { async listChildren() { return children; } },
+    profiles: { listChildren() { return Promise.resolve(children); } },
     trades,
   });
   return { service, collections, rewards, trades };
@@ -199,7 +199,7 @@ describe("makeTradeService.listFriendSummaries (Inc22 FR7)", () => {
       collections: spy,
       catalog: fakeCatalog(cards),
       rewards: recordingRewards(),
-      profiles: { async listChildren() { return [kid("A"), kid("B"), kid("C")]; } },
+      profiles: { listChildren() { return Promise.resolve([kid("A"), kid("B"), kid("C")]); } },
       trades: inMemoryTradeEventStore(),
     });
 

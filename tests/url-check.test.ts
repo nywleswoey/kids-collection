@@ -14,7 +14,7 @@ const seed = (urls: Record<string, Record<string, string>>): SeedFile =>
         sourceUrl,
       })),
     })),
-  }) as SeedFile;
+  });
 
 const file = seed({
   "Flying Machines": {
@@ -27,13 +27,13 @@ const file = seed({
 /** Per-URL script of responses, consumed one per attempt; last entry repeats. */
 const fetchScript = (script: Record<string, (number | Error)[]>) => {
   const calls: Record<string, number> = {};
-  return vi.fn(async (url: string) => {
+  return vi.fn((url: string) => {
     const seq = script[url] ?? [200];
     const i = Math.min(calls[url] ?? 0, seq.length - 1);
     calls[url] = (calls[url] ?? 0) + 1;
     const s = seq[i];
-    if (s instanceof Error) throw s;
-    return { status: s, headers: new Headers() } as Response;
+    if (s instanceof Error) return Promise.reject(s);
+    return Promise.resolve({ status: s, headers: new Headers() } as Response);
   });
 };
 
@@ -115,14 +115,11 @@ describe("checkSourceUrls (FR11)", () => {
       .mockResolvedValueOnce({ status: 429, headers: new Headers({ "retry-after": "3" }) })
       .mockResolvedValue({ status: 200, headers: new Headers() });
     const sleeps: number[] = [];
-    const spy = vi.spyOn(globalThis, "setTimeout").mockImplementation(((
-      fn: () => void,
-      ms?: number,
-    ) => {
+    const spy = vi.spyOn(globalThis, "setTimeout").mockImplementation((fn: () => void, ms?: number) => {
       sleeps.push(ms ?? 0);
       fn();
       return 0 as never;
-    }) as never);
+    });
     try {
       await checkSourceUrls(seed({ T: { C: "https://example.com/c" } }), {
         fetchImpl: fetchImpl as never,

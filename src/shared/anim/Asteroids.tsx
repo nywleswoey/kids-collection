@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useOneShotBurst } from "./useOneShotBurst";
 import { useReducedMotion } from "./useReducedMotion";
 
 /**
@@ -24,15 +25,14 @@ interface Streak {
  * seconds. Respects reduced-motion preference. Accepts optional `trigger` prop
  * for on-demand streaks (admin panel).
  */
-export function Asteroids({ trigger }: { trigger?: number } = {}) {
+export function Asteroids({ trigger = 0 }: { trigger?: number } = {}) {
   const reduced = useReducedMotion();
   const [streak, setStreak] = useState<Streak | null>(null);
+  // On-demand streak when `trigger` changes (admin effect panel, U4-FR3).
+  const onDemand = useOneShotBurst(trigger, FLIGHT_MS);
 
   useEffect(() => {
-    if (reduced) {
-      setStreak(null);
-      return;
-    }
+    if (reduced) return;
 
     let nextId = 0;
     let flightTimer: ReturnType<typeof setTimeout> | undefined;
@@ -58,22 +58,20 @@ export function Asteroids({ trigger }: { trigger?: number } = {}) {
     };
   }, [reduced]);
 
-  // On-demand streak when `trigger` changes (admin effect panel, U4-FR3).
-  useEffect(() => {
-    if (!trigger || reduced) return;
-    setStreak({ id: 1_000_000 + trigger, top: 4 + Math.random() * 46 });
-    const t = setTimeout(() => setStreak(null), FLIGHT_MS);
-    return () => clearTimeout(t);
-  }, [trigger, reduced]);
+  // Render must stay pure, so the on-demand start height is a fixed spread of
+  // `trigger` (as Confetti does per burst) rather than Math.random.
+  const shown = onDemand
+    ? { id: 1_000_000 + trigger, top: 4 + ((Math.sin(trigger * 12.9) + 1) / 2) * 46 }
+    : streak;
 
-  if (!streak) return null;
+  if (!shown || reduced) return null;
 
   return (
     <div className="asteroid-layer" aria-hidden>
       <span
-        key={streak.id}
+        key={shown.id}
         className="asteroid"
-        style={{ top: `${streak.top}%`, animationDuration: `${FLIGHT_MS}ms` }}
+        style={{ top: `${shown.top}%`, animationDuration: `${FLIGHT_MS}ms` }}
       >
         ☄️
       </span>

@@ -123,9 +123,7 @@ describe("generatePokemonAnim", () => {
 
   it("reports a failure instead of throwing when the artwork fetch throws", async () => {
     setup();
-    const fetchArtwork: ArtworkFetcher = async () => {
-      throw new Error("fetch failed: 404");
-    };
+    const fetchArtwork: ArtworkFetcher = () => Promise.reject(new Error("fetch failed: 404"));
     const encoder: Encoder = (): EncodeResult => ({ ok: true });
 
     const result = await generatePokemonAnim(entry, { reviewDir, dropDir, fetchArtwork, encoder });

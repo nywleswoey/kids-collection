@@ -1,7 +1,7 @@
 import type { Rarity } from "@/lib/types";
 
 /** One awarded (or pending) collection-completion reward row. */
-export interface RewardRow {
+interface RewardRow {
   id: string;
   themeId: string;
   rarity: Rarity;

@@ -43,12 +43,16 @@ export function SoundProvider({ children }: { children: ReactNode }) {
   const [bgmEnabled, setBgm] = useState(false);
   const unlockedRef = useRef(false);
   const bgmRef = useRef(false);
-  bgmRef.current = bgmEnabled;
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage is browser-only; reading it during render would mismatch SSR
     setSfx(getSfxEnabled());
     setBgm(getBgmEnabled());
   }, []);
+
+  useEffect(() => {
+    bgmRef.current = bgmEnabled;
+  }, [bgmEnabled]);
 
   // First user gesture unlocks audio and starts BGM if enabled (autoplay-safe).
   useEffect(() => {

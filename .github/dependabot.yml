@@ -71,7 +71,7 @@ updates:
   # to look, which is what the rest of this entry is.
   - package-ecosystem: "npm"
     # Root, and root only. `pnpm-workspace.yaml` exists but declares no
-    # `packages:` — it carries `allowBuilds` alone — so there is exactly one
+    # `packages:` — it carries only `allowBuilds` and `overrides` — so there is exactly one
     # tracked manifest (`package.json`) and one lockfile. If a workspace package
     # is ever added, this needs a second directory or it will silently not cover
     # it. Dependabot reads `pnpm-lock.yaml` natively; nothing extra is required.

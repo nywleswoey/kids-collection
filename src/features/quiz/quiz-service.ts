@@ -3,7 +3,7 @@ import { generateMathQuestions, isMathTopic } from "./math-gen";
 import { GRAMMAR_BANKS, isGrammarTopic } from "./grammar-bank";
 import { makeQuizOffer, verifyQuizOffer } from "./quiz-offer";
 import { sgtDayKey, decideAward } from "./cap";
-import { isTopicOfferedToday } from "./daily-topics";
+import { dailyTopics, isTopicOfferedToday } from "./daily-topics";
 import { coversBank, selectUnseenFirst } from "./seen-select";
 import { sample } from "@/lib/rng";
 import { env } from "@/lib/env";
@@ -16,6 +16,7 @@ import {
   type QuizActivityRow,
   type QuizOutcome,
   type QuizQuestion,
+  type Topic,
 } from "./types";
 
 const OFFER_TTL_MS = 10 * 60_000; // 10 min
@@ -210,7 +211,17 @@ export function makeQuizService({ quiz, children }: QuizDeps) {
     return set;
   }
 
-  return { buildQuiz, submitQuiz, getQuizActivity, topicsAwardedToday };
-}
+  /** The child's three topics for the SGT day (Inc25 FR8), for the picker. */
+  function todaysTopics(childId: string, nowMs: number = Date.now()): Topic[] {
+    return dailyTopics(childId, sgtDayKey(nowMs))
+      .map(getTopic)
+      .filter((t): t is Topic => t !== undefined);
+  }
 
-export type QuizService = ReturnType<typeof makeQuizService>;
+  /** Whether `topicId` is one of the child's three for the SGT day (Inc25 FR9). */
+  function isOfferedToday(childId: string, topicId: string, nowMs: number = Date.now()): boolean {
+    return isTopicOfferedToday(childId, sgtDayKey(nowMs), topicId);
+  }
+
+  return { buildQuiz, submitQuiz, getQuizActivity, topicsAwardedToday, todaysTopics, isOfferedToday };
+}

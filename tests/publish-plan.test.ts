@@ -15,7 +15,7 @@ const seed = (themes: Record<string, string[]>): SeedFile =>
         sourceUrl: "https://example.com/x",
       })),
     })),
-  }) as SeedFile;
+  });
 
 describe("cardKey", () => {
   it("cannot confuse a dash in a theme name with one in a card name", () => {

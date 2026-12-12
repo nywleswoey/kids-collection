@@ -21,6 +21,7 @@ export function SetCompleteCelebration({ themeId }: { themeId: string }) {
     if (storageGet("sessionStorage", key) === "1") return;
     storageSet("sessionStorage", key, "1");
     play("setComplete");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the once-per-session check reads sessionStorage, which exists only after hydration
     setFire((n) => n + 1);
   }, [themeId, play, inPlayArea]);
 

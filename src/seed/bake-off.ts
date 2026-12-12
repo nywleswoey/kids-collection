@@ -260,7 +260,7 @@ export function makeGate(
 
 function describe(card: unknown): string {
   return typeof card === "object" && card !== null && "name" in card
-    ? String((card as { name: unknown }).name)
+    ? String(card.name)
     : String(card);
 }
 

@@ -50,7 +50,7 @@ import { belowDensityFloor, bytesPerPixel } from "./blank-frame";
 import { cardKey } from "./publish-plan";
 import type { ImageSizeRequest } from "./providers/provider";
 
-export type FetchImpl = typeof fetch;
+type FetchImpl = typeof fetch;
 
 /** One published card's art, as the pool records it. */
 export interface PublishedImage {
@@ -60,13 +60,13 @@ export interface PublishedImage {
 }
 
 /** A published image too sparse for its size to be a drawing of anything. */
-export interface BlankSuspect extends PublishedImage {
+interface BlankSuspect extends PublishedImage {
   byteLength: number;
   bytesPerPixel: number;
 }
 
 /** A published image the audit could not weigh — NOT a finding about the art. */
-export interface UnreadableImage extends PublishedImage {
+interface UnreadableImage extends PublishedImage {
   reason: string;
 }
 

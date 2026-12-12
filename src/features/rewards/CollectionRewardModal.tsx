@@ -1,7 +1,7 @@
 "use client";
 
 import posthog from "posthog-js";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Card } from "@/shared/card/Card";
 import { RARITY_LABEL } from "@/shared/card/rarity";
@@ -14,6 +14,8 @@ import { recoverIfStale } from "@/shared/stale-deploy/recovery";
 import { markRewardsShownAction } from "./actions";
 import "@/shared/anim/anim.css";
 
+const subscribeNever = () => () => {};
+
 /**
  * Collection-completion celebration (Inc16 FR5). Shown on the galaxy view when
  * the child has pending rewards. Prominent modal + fireworks + fanfare; steps
@@ -21,14 +23,14 @@ import "@/shared/anim/anim.css";
  */
 export function CollectionRewardModal({ rewards }: { rewards: PendingReward[] }) {
   const [idx, setIdx] = useState(0);
-  const [fire, setFire] = useState(0);
+  // Fireworks for the first reward fire as the modal appears; `next` bumps it.
+  const [fire, setFire] = useState(rewards.length > 0 ? 1 : 0);
   // Portal to <body> so the overlay escapes the transformed `.page-enter`
   // ancestor (a non-`none` transform becomes the containing block for our
   // `fixed inset-0`, otherwise centering it deep down the tall galaxy page).
-  const [mounted, setMounted] = useState(false);
+  // There is no <body> to portal into during SSR, hence false on the server.
+  const mounted = useSyncExternalStore(subscribeNever, () => true, () => false);
   const { play } = useSound();
-
-  useEffect(() => setMounted(true), []);
 
   // Mark all shown once (on mount) so a refresh doesn't re-pop; the UI still
   // steps through them client-side.
@@ -40,14 +42,13 @@ export function CollectionRewardModal({ rewards }: { rewards: PendingReward[] })
       // unhandled rejection it always was, so it is still reported.
       if (!recoverIfStale(e)) throw e;
     });
-    setFire((n) => n + 1);
     playReward(play, rewards[0].rarity);
     posthog.capture("collection_reward_shown", {
       reward_count: rewards.length,
       rarity: rewards[0].rarity,
       theme_name: rewards[0].themeName,
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per mount; a re-render with new rewards or play must not mark, chime or report again; useEffectEvent would fix it but is missing from Next 15's bundled React
   }, []);
 
   if (rewards.length === 0 || idx >= rewards.length || !mounted) return null;

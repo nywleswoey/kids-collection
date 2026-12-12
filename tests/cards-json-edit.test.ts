@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { applyThemePicks } from "../src/seed/cards-json-edit";
 
+/** The parts of a cards.json text these tests read back. */
+type PoolJson = { themes: Array<{ provider?: string; cards: Array<{ provider?: string }> }> };
+const parsePool = (text: string) => JSON.parse(text) as PoolJson;
+
 /**
  * A small two-theme fixture, hand-formatted the same way the real
  * `scripts/seed/writer.ts` output looks (2-space indent, one field per
@@ -114,8 +118,8 @@ describe("applyThemePicks", () => {
     });
     expect(result).toContain('"name": "Artillery",\n      "provider": "supergrok-manual",\n      "cards"');
     expect(result).toContain('"sourceUrl": "https://example.com/catapult",\n          "provider": "supergrok-manual"');
-    expect(JSON.parse(result).themes[1].provider).toBe("supergrok-manual");
-    expect(JSON.parse(result).themes[1].cards[0].provider).toBe("supergrok-manual");
+    expect(parsePool(result).themes[1].provider).toBe("supergrok-manual");
+    expect(parsePool(result).themes[1].cards[0].provider).toBe("supergrok-manual");
   });
 
   it("removes a card's stale provider override when it's no longer in cardOverrides (idempotent replace)", () => {
@@ -123,7 +127,7 @@ describe("applyThemePicks", () => {
       themeProvider: "cloudflare-sdxl",
       cardOverrides: {}, // Catapult's existing "pollinations" override is no longer wanted.
     });
-    expect(JSON.parse(result).themes[1].cards[0]).not.toHaveProperty("provider");
+    expect(parsePool(result).themes[1].cards[0]).not.toHaveProperty("provider");
     // No trailing comma left behind after "sourceUrl".
     expect(result).toContain('"sourceUrl": "https://example.com/catapult"\n        }');
   });
@@ -149,7 +153,7 @@ describe("applyThemePicks", () => {
       themeProvider: "pollinations",
       cardOverrides: {}, // Catapult's override is dropped; theme default takes over.
     });
-    const parsed = JSON.parse(second);
+    const parsed = parsePool(second);
     expect(parsed.themes[1].provider).toBe("pollinations");
     expect(parsed.themes[1].cards[0]).not.toHaveProperty("provider");
   });
@@ -165,8 +169,8 @@ describe("applyThemePicks", () => {
       themeProvider: "cloudflare-sdxl",
       cardOverrides: {},
     });
-    const before = JSON.parse(fixture());
-    const after = JSON.parse(result);
+    const before = parsePool(fixture());
+    const after = parsePool(result);
     expect(after.themes[1]).toEqual(before.themes[1]);
   });
 });

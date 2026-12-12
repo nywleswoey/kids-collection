@@ -20,31 +20,32 @@ export function inMemoryChildStore(seed: ChildSeed = {}): ChildStore {
     state.get(childId)?.[column] ?? 0;
 
   return {
-    async spendOne(childId, column, count = 1) {
+    spendOne(childId, column, count = 1) {
       const row = state.get(childId);
-      if (!row) return null;
-      if ((row[column] ?? 0) < count) return null; // guard failed
+      if (!row) return Promise.resolve(null);
+      if ((row[column] ?? 0) < count) return Promise.resolve(null); // guard failed
       row[column] = (row[column] ?? 0) - count;
-      return row.pullTokens ?? 0;
+      return Promise.resolve(row.pullTokens ?? 0);
     },
 
-    async incrementColumn(childId, column, by) {
+    incrementColumn(childId, column, by) {
       const row = state.get(childId);
-      if (!row) return; // absent child → no-op, matching WHERE id = childId
+      if (!row) return Promise.resolve(); // absent child → no-op, matching WHERE id = childId
       row[column] = (row[column] ?? 0) + by;
+      return Promise.resolve();
     },
 
-    async clampedGrant(childId, column, delta) {
+    clampedGrant(childId, column, delta) {
       const row = state.get(childId);
-      if (!row) return null;
+      if (!row) return Promise.resolve(null);
       const prev = row[column] ?? 0;
       const next = Math.max(0, prev + delta);
       row[column] = next;
-      return { balance: next, applied: next - prev };
+      return Promise.resolve({ balance: next, applied: next - prev });
     },
 
-    async readColumn(childId, column) {
-      return val(childId, column);
+    readColumn(childId, column) {
+      return Promise.resolve(val(childId, column));
     },
   };
 }

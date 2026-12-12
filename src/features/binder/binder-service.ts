@@ -81,5 +81,3 @@ export function makeBinderService({ collections, catalog }: BinderDeps) {
 
   return { getBinder, getCardDetail };
 }
-
-export type BinderService = ReturnType<typeof makeBinderService>;

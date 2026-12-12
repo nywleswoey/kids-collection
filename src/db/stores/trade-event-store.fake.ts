@@ -8,7 +8,7 @@ export function inMemoryTradeEventStore(): TradeEventStore {
   let seq = 0;
 
   return {
-    async record({ aChildId, aCardId, bChildId, bCardId }) {
+    record({ aChildId, aCardId, bChildId, bCardId }) {
       rows.push({
         id: `tr${++seq}`,
         aChildId,
@@ -17,13 +17,16 @@ export function inMemoryTradeEventStore(): TradeEventStore {
         bCardId,
         createdAt: new Date(Date.now() + seq),
       });
+      return Promise.resolve();
     },
 
-    async recentForChild(childId, limit) {
-      return rows
-        .filter((r) => r.aChildId === childId || r.bChildId === childId)
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-        .slice(0, limit);
+    recentForChild(childId, limit) {
+      return Promise.resolve(
+        rows
+          .filter((r) => r.aChildId === childId || r.bChildId === childId)
+          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+          .slice(0, limit),
+      );
     },
   };
 }

@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { makeQuizService } from "@/features/quiz/quiz-service";
-import { makeQuizOffer } from "@/features/quiz/quiz-offer";
+import { makeQuizOffer, type QuizOfferPayload } from "@/features/quiz/quiz-offer";
 import { inMemoryQuizStore, type QuizSeedRow, type QuizSeenSeedRow } from "@/db/stores/quiz-store.fake";
 import { inMemoryChildStore, type ChildSeed } from "@/db/stores/child-store.fake";
 import { dailyTopics } from "@/features/quiz/daily-topics";
@@ -154,12 +154,36 @@ describe("makeQuizService reads", () => {
     expect(OFFERED.filter((t) => yesterday.includes(t))).toEqual([]);
   });
 
+  it("todaysTopics and isOfferedToday agree with the topics buildQuiz serves", async () => {
+    const { service } = setup();
+    expect(service.todaysTopics("kid", NOW).map((t) => t.id)).toEqual(OFFERED);
+    for (const topic of OFFERED) {
+      expect(service.isOfferedToday("kid", topic, NOW)).toBe(true);
+      expect((await service.buildQuiz("kid", topic, NOW)).topic).toBe(topic);
+    }
+    expect(service.isOfferedToday("kid", NOT_OFFERED, NOW)).toBe(false);
+    expect(service.todaysTopics("kid", NOW + 24 * 3600_000).map((t) => t.id)).toEqual(dailyTopics("kid", DAY + 1));
+  });
+
+  it("todaysTopics and isOfferedToday default to the current clock", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(NOW);
+      const { service } = setup();
+      expect(service.todaysTopics("kid").map((t) => t.id)).toEqual(OFFERED);
+      expect(service.isOfferedToday("kid", TOPIC)).toBe(true);
+      expect(service.isOfferedToday("kid", NOT_OFFERED)).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("buildQuiz pins the served question ids into the signed offer (FR16)", async () => {
     const { service } = setup();
     const built = await service.buildQuiz("kid", TOPIC, NOW);
     const payload = JSON.parse(
       Buffer.from(built.offer.split(".")[0], "base64url").toString("utf8"),
-    );
+    ) as QuizOfferPayload;
     expect(payload.questionIds).toHaveLength(5);
     expect(payload.questionIds).toEqual(built.questions.map((q) => q.id));
     // parallel to the answer keys, in the same served order

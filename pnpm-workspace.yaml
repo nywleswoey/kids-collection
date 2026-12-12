@@ -1,7 +1,6 @@
 allowBuilds:
   core-js: true
   esbuild: true
-  sharp: true
 
 # Forced transitive versions, each one closing a Dependabot alert that the
 # direct dependency's own range cannot reach. These are NOT preferences — every
@@ -20,17 +19,3 @@ overrides:
   # GHSA-r28c-9q8g-f849, GHSA-6g55-p6wh-862q, GHSA-fxqj-rqcc-2cmp,
   # GHSA-qx2v-qp2m-jg93. Build-time only — postcss never runs at request time.
   postcss: "^8.5.26"
-
-  # sharp is `next`'s optional image-optimization dependency, pinned below the
-  # 0.35.0 that fixes GHSA-f88m-g3jw-g9cj (HIGH). Note this is a 0.x MINOR bump,
-  # which for a 0.x package is a breaking-change slot. The seed's manual lane
-  # also depends on sharp directly, so the override matches that ^0.35.4 range;
-  # a lower override rewrites the direct specifier and breaks a frozen install.
-  sharp: "^0.35.4"
-
-  # vitest 3 ACCEPTS vite 5, 6 or 7, so bumping vitest alone left the resolved
-  # vite at 5.4.21 — a lockfile carry-over, not a constraint. Three alerts
-  # (GHSA-fx2h-pf6j-xcff HIGH, GHSA-v6wh-96g9-6wx3, GHSA-4w7w-66w2-5vf9) need
-  # 6.4.3, and vite 6 also drags esbuild from 0.21.5 to 0.25.x, closing
-  # GHSA-67mh-4wv8-2f99 on that path. Test-time only; nothing ships it.
-  vite: "^6.4.3"

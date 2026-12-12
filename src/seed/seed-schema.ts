@@ -30,14 +30,14 @@ export const RARITY_PYRAMID: Record<Rarity, number> = {
 };
 
 /** Zod schema for a single card in the seed file. */
-export const seedCardSchema = z.object({
+const seedCardSchema = z.object({
   name: z.string().trim().min(1),
   rarity: z.enum(RARITIES),
   // <=120 chars: readable by a 7-year-old and fits the card face (FR5).
   eduText: z.string().trim().min(1).max(120),
   imagePrompt: z.string().trim().min(1),
   // Source backing the fact / legend origin — must be a real URL (U4-FR5, NFR4).
-  sourceUrl: z.string().url(),
+  sourceUrl: z.url(),
   /**
    * Which provider's bake-off candidate `--sync` should publish for this card
    * (#63, #67). A sparse OVERRIDE — a card without one inherits its theme's
@@ -62,7 +62,7 @@ export const seedCardSchema = z.object({
 });
 
 /** Zod schema for a theme in the seed file (30 cards in pyramid shape). */
-export const themeSeedSchema = z
+const themeSeedSchema = z
   .object({
     name: z.string().trim().min(1),
     cards: z.array(seedCardSchema),
@@ -73,7 +73,7 @@ export const themeSeedSchema = z
     // FR2 — exactly 30 cards.
     if (theme.cards.length !== CARDS_PER_THEME) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["cards"],
         message: `${theme.name}: expected ${CARDS_PER_THEME} cards, found ${theme.cards.length}`,
       });
@@ -81,13 +81,13 @@ export const themeSeedSchema = z
 
     // FR3 — exactly 15 common / 8 rare / 5 epic / 2 legendary.
     const found = zeroRarityCount();
-    for (const card of theme.cards) found[card.rarity as Rarity]++;
+    for (const card of theme.cards) found[card.rarity]++;
     const off = RARITIES.filter((r) => found[r] !== RARITY_PYRAMID[r]);
     if (off.length > 0) {
       const expected = RARITIES.map((r) => RARITY_PYRAMID[r]).join("/");
       const actual = RARITIES.map((r) => `${r}=${found[r]}`).join(" ");
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["cards"],
         message: `${theme.name}: expected ${expected}, found ${actual}`,
       });
@@ -112,7 +112,7 @@ export const seedFileSchema = z
         const first = seen.get(card.name);
         if (first !== undefined) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             path: ["themes"],
             message: `duplicate card name "${card.name}" in themes: ${first}, ${theme.name}`,
           });

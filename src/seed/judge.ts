@@ -38,7 +38,7 @@ export interface JudgeVerdict {
 }
 
 /** One cache entry: the verdict, plus when it was recorded (informational only). */
-export interface JudgeCacheEntry extends JudgeVerdict {
+interface JudgeCacheEntry extends JudgeVerdict {
   judgedAt: string;
 }
 
@@ -86,7 +86,7 @@ export function candidateCacheKey(
 /** Parse the on-disk cache. A missing or corrupt file reads as empty — nothing to resume from, never an abort. */
 export function parseJudgeCache(raw: string): JudgeCache {
   try {
-    const parsed = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return parsed as JudgeCache;
     }
@@ -101,7 +101,7 @@ export function serializeJudgeCache(cache: JudgeCache): string {
 }
 
 /** The runbook's rejection criteria (Step 6's screening list, kid-safety subset) — see NEW-THEME-RUNBOOK.md. */
-export const JUDGE_REJECTION_CRITERIA: readonly string[] = [
+const JUDGE_REJECTION_CRITERIA: readonly string[] = [
   "text baked into the image",
   "a frame or border around the subject",
   "a blank or black frame (a failed render)",
@@ -135,11 +135,13 @@ export function parseJudgeOutput(
 ): JudgeVerdict | undefined {
   const tryParse = (text: string): JudgeVerdict | undefined => {
     try {
-      const obj = JSON.parse(text);
+      const obj: unknown = JSON.parse(text);
       if (
         obj &&
         typeof obj === "object" &&
+        "winner" in obj &&
         typeof obj.winner === "string" &&
+        "reason" in obj &&
         typeof obj.reason === "string" &&
         validProviderIds.includes(obj.winner)
       ) {
@@ -158,8 +160,13 @@ export function parseJudgeOutput(
   // in it (the model may preface its answer or wrap it in a code fence).
   let text = raw;
   try {
-    const envelope = JSON.parse(raw);
-    if (envelope && typeof envelope === "object" && typeof envelope.result === "string") {
+    const envelope: unknown = JSON.parse(raw);
+    if (
+      envelope &&
+      typeof envelope === "object" &&
+      "result" in envelope &&
+      typeof envelope.result === "string"
+    ) {
       text = envelope.result;
     }
   } catch {
@@ -197,7 +204,7 @@ export function judgeCard(opts: JudgeCardOptions): JudgeOutcome {
   const { candidates } = opts;
   if (candidates.length === 0) return { status: "missing" };
   if (candidates.length === 1) {
-    return { status: "single", winner: candidates[0]!.providerId, reason: "only candidate available" };
+    return { status: "single", winner: candidates[0].providerId, reason: "only candidate available" };
   }
 
   const key = candidateCacheKey(candidates);

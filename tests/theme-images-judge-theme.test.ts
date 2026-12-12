@@ -26,7 +26,7 @@ function fakeFs(files: Record<string, string>) {
 describe("judgeTheme", () => {
   it("picks the single candidate for a card with only one provider present, with no judge call", () => {
     let called = false;
-    const path = join("/review", reviewFileName(theme.name, theme.cards[0]!, cloudflare!));
+    const path = join("/review", reviewFileName(theme.name, theme.cards[0], cloudflare));
     const rows = judgeTheme(
       theme,
       PROVIDERS,
@@ -42,8 +42,8 @@ describe("judgeTheme", () => {
     expect(called).toBe(false);
     const row = rows.find((r) => r.name === "Longbowman")!;
     expect(row.outcome.status).toBe("single");
-    expect(row.candidates.find((c) => c.providerId === cloudflare!.id)?.fileName).toBeDefined();
-    expect(row.candidates.find((c) => c.providerId === supergrok!.id)?.fileName).toBeUndefined();
+    expect(row.candidates.find((c) => c.providerId === cloudflare.id)?.fileName).toBeDefined();
+    expect(row.candidates.find((c) => c.providerId === supergrok.id)?.fileName).toBeUndefined();
   });
 
   it("reports missing for a card with no candidate from any provider", () => {
@@ -69,7 +69,7 @@ describe("judgeTheme", () => {
       return {
         ok: true,
         timedOut: false,
-        output: `{"winner": "${cloudflare!.id}", "reason": "sharper"}`,
+        output: `{"winner": "${cloudflare.id}", "reason": "sharper"}`,
       };
     };
 

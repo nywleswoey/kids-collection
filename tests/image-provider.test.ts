@@ -124,7 +124,7 @@ describe("real adapters", () => {
 
   runHttpProviderContract(
     "cloudflare-sdxl",
-    (respond) => cloudflareSdxl({ fetchImpl: async () => respond() }),
+    (respond) => cloudflareSdxl({ fetchImpl: () => Promise.resolve(respond()) }),
     pngFixtures,
   );
 });
@@ -143,10 +143,10 @@ describe("cloudflare-sdxl adapter", () => {
     let body: Record<string, unknown> = {};
     let url = "";
     const provider = cloudflareSdxl({
-      fetchImpl: async (input, init) => {
-        url = String(input);
-        body = JSON.parse(String(init?.body));
-        return imageResponse(picturePng(768, 768));
+      fetchImpl: (input, init) => {
+        url = input instanceof Request ? input.url : input.toString();
+        body = JSON.parse(init?.body as string) as Record<string, unknown>;
+        return Promise.resolve(imageResponse(picturePng(768, 768)));
       },
     });
     await provider.generate("a panda", CARD_SIZE);
@@ -160,7 +160,7 @@ describe("cloudflare-sdxl adapter", () => {
     process.env.CLOUDFLARE_ACCOUNT_ID = "acct";
     process.env.CLOUDFLARE_API_TOKEN = "tok";
     const provider = cloudflareSdxl({
-      fetchImpl: async () => imageResponse(picturePng(768, 768)),
+      fetchImpl: () => Promise.resolve(imageResponse(picturePng(768, 768))),
     });
     expect((await provider.generate("x", CARD_SIZE)).model).toBeUndefined();
   });

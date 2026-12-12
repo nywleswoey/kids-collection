@@ -40,22 +40,22 @@ export function inMemoryCollectionStore(
   };
 
   return {
-    async grantCard(childId, cardId) {
+    grantCard(childId, cardId) {
       const n = held(childId, cardId) + 1;
       setCount(childId, cardId, n);
-      return { count: n };
+      return Promise.resolve({ count: n });
     },
 
-    async removeCard(childId, cardId, count = 1, minHeld = count + 1) {
+    removeCard(childId, cardId, count = 1, minHeld = count + 1) {
       const h = held(childId, cardId);
-      if (h < minHeld) return null; // guard fails → no rows changed
+      if (h < minHeld) return Promise.resolve(null); // guard fails → no rows changed
       const n = h - count;
       if (n === 0) {
         state.get(childId)?.delete(cardId); // 0 copies = row absence (DB CHECK)
-        return { count: 0 };
+        return Promise.resolve({ count: 0 });
       }
       setCount(childId, cardId, n);
-      return { count: n };
+      return Promise.resolve({ count: n });
     },
 
     async swapCards({ aChildId, aCardId, bChildId, bCardId }) {
@@ -81,22 +81,22 @@ export function inMemoryCollectionStore(
       return true;
     },
 
-    async ownedCounts(childId, cardIds) {
+    ownedCounts(childId, cardIds) {
       const counts: Record<string, number> = {};
       for (const id of cardIds) counts[id] = held(childId, id);
-      return counts;
+      return Promise.resolve(counts);
     },
 
-    async cardCount(childId, cardId) {
-      return held(childId, cardId);
+    cardCount(childId, cardId) {
+      return Promise.resolve(held(childId, cardId));
     },
 
-    async ownedCardIds(childId) {
+    ownedCardIds(childId) {
       const row = state.get(childId);
-      return new Set(row ? row.keys() : []);
+      return Promise.resolve(new Set(row ? row.keys() : []));
     },
 
-    async entriesForChildren(childIds) {
+    entriesForChildren(childIds) {
       const out = new Map<string, Array<{ cardId: string; count: number }>>();
       for (const childId of childIds) {
         const row = state.get(childId);
@@ -109,23 +109,23 @@ export function inMemoryCollectionStore(
           );
         }
       }
-      return out;
+      return Promise.resolve(out);
     },
 
-    async entries(childId) {
+    entries(childId) {
       const row = state.get(childId);
-      if (!row) return [];
-      return [...row.entries()].map(([cardId, count]) => ({ cardId, count }));
+      if (!row) return Promise.resolve([]);
+      return Promise.resolve([...row.entries()].map(([cardId, count]) => ({ cardId, count })));
     },
 
-    async tradableDuplicates(childId) {
+    tradableDuplicates(childId) {
       const row = state.get(childId);
-      if (!row) return [];
+      if (!row) return Promise.resolve([]);
       const out: Array<{ cardId: string; count: number }> = [];
       for (const [cardId, count] of row) {
         if (count >= 2) out.push({ cardId, count });
       }
-      return out;
+      return Promise.resolve(out);
     },
   };
 }

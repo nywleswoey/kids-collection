@@ -224,6 +224,17 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm typecheck
 
+      # Both gates are clean: ESLint errors and knip findings fail, warnings
+      # print but pass. An intentional ESLint exception is disabled at the line
+      # with a reason; knip exceptions go in knip.json.
+      - name: Lint (ESLint, type-checked rules)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm lint
+
+      - name: Dead code (knip)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm knip
+
       # Every `tests/**/*.test.ts`; the property-based ones are `*.pbt.test.ts`.
       # No counts here, on purpose: they were hand-copied, drifted on nearly every
       # test commit, and could not catch a property in a misnamed file (#132).

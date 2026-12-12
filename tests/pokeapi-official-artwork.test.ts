@@ -230,7 +230,7 @@ describe("pokeapiOfficialArtwork().generate()", () => {
     let requestedUrl = "";
     const provider = pokeapiOfficialArtwork({
       fetchImpl: async (input) => {
-        requestedUrl = String(input);
+        requestedUrl = input instanceof Request ? input.url : input.toString();
         return imageResponse(await noiseRgba(420, 360));
       },
     });
@@ -261,7 +261,7 @@ describe("pokeapiOfficialArtwork().generate()", () => {
     // SVG rasterisation rounds slightly, so this tolerates that, not the type.
     const expectedEdge = [0xff, 0xb0, 0xd0];
     for (let i = 0; i < 3; i++) {
-      expect(Math.abs(corner[i]! - expectedEdge[i]!)).toBeLessThanOrEqual(4);
+      expect(Math.abs(corner[i] - expectedEdge[i])).toBeLessThanOrEqual(4);
     }
     expect(info.width).toBe(768);
     expect(info.height).toBe(768);
@@ -288,7 +288,7 @@ describe("pokeapiOfficialArtwork().generate()", () => {
     const cornerFarIdx = (20 * info.width + 20) * channels;
     const cornerFar = [data[cornerFarIdx], data[cornerFarIdx + 1], data[cornerFarIdx + 2]];
     for (let i = 0; i < 3; i++) {
-      expect(Math.abs(cornerFar[i]! - topLeft[i]!)).toBeLessThanOrEqual(10);
+      expect(Math.abs(cornerFar[i] - topLeft[i])).toBeLessThanOrEqual(10);
     }
   });
 
@@ -314,14 +314,14 @@ describe("pokeapiOfficialArtwork().generate()", () => {
     const retryableStatuses = [429, 500, 503];
     for (const status of retryableStatuses) {
       const provider = pokeapiOfficialArtwork({
-        fetchImpl: async () => new Response(null, { status }),
+        fetchImpl: () => Promise.resolve(new Response(null, { status })),
       });
       const prompt = buildPrompt({ imagePrompt: "Pikachu, the Pokémon: a small yellow creature" });
       await expect(provider.generate(prompt, CARD_SIZE)).rejects.toBeInstanceOf(ProviderRetryable);
     }
 
     const rejected = pokeapiOfficialArtwork({
-      fetchImpl: async () => new Response(null, { status: 404 }),
+      fetchImpl: () => Promise.resolve(new Response(null, { status: 404 })),
     });
     const prompt = buildPrompt({ imagePrompt: "Pikachu, the Pokémon: a small yellow creature" });
     const err = await rejected.generate(prompt, CARD_SIZE).catch((e: unknown) => e);
@@ -367,7 +367,7 @@ describe("pokeapiOfficialArtwork through the bake-off", () => {
       abandoned: false,
     });
     expect(saved).toHaveLength(1);
-    expect(readImageSize(saved[0]!.bytes)).toMatchObject({
+    expect(readImageSize(saved[0].bytes)).toMatchObject({
       width: 768,
       height: 768,
       format: "png",

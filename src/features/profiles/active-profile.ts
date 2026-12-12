@@ -54,7 +54,7 @@ export async function requireActivePlayer(): Promise<Child> {
 }
 
 /** Resolve the active child from the cookie, validated against the DB. */
-export async function getActiveChild(): Promise<Child | null> {
+async function getActiveChild(): Promise<Child | null> {
   const store = await cookies();
   const childId = store.get(COOKIE)?.value;
   if (!childId) return null;

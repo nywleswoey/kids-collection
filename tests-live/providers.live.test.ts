@@ -66,7 +66,7 @@ const sittingOut = PROVIDERS.filter((p) => p.role !== "manual" && !selected.incl
 if (sittingOut.length > 0) {
   console.warn(
     `\n⚠️  Not covered by this run: ${sittingOut.map((p) => p.id).join(", ")}` +
-      `\n   Name them to include one: LIVE_PROVIDERS=${sittingOut[0]!.id} pnpm test:providers\n`,
+      `\n   Name them to include one: LIVE_PROVIDERS=${sittingOut[0].id} pnpm test:providers\n`,
   );
 }
 

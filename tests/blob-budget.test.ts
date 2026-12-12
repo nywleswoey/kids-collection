@@ -154,7 +154,7 @@ describe("reading the store", () => {
       { blobs: [{ pathname: "b", url: "u/b", size: 2 }], cursor: undefined },
     ];
     let n = 0;
-    return readStoreObjects(async () => pages[n++]).then((objects) => {
+    return readStoreObjects(() => Promise.resolve(pages[n++])).then((objects) => {
       expect(objects).toEqual([
         { pathname: "a", url: "u/a", size: 1 },
         { pathname: "b", url: "u/b", size: 2 },

@@ -48,6 +48,14 @@ need to cover it.
 Never add `--passWithNoTests` to `test`, `test:pg`, or `test:providers` — see
 the comment block in `vitest.config.ts` for why.
 
+## Lint and dead code
+
+`pnpm lint` (ESLint, type-checked rules) and `pnpm knip` (unused files, exports
+and dependencies) run in `fast-gate` and both are clean: an ESLint error or a knip
+finding fails the gate, while ESLint warnings print but pass. There is no baseline
+or suppressions file. Fix the violation, or, for an intentional ESLint exception,
+disable the rule at the line with a reason. Knip exceptions go in `knip.json`.
+
 ## Migrations
 
 Run `pnpm db:migrate` against production *before* merging a PR that adds a migration —

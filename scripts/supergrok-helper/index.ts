@@ -139,8 +139,9 @@ function runGrokHeadless(prompt: string, cwd: string, timeoutMs: number): GrokRu
     ["-p", prompt, "--output-format", "json", "--always-approve", "--cwd", cwd],
     { cwd, timeout: timeoutMs, encoding: "utf8" },
   );
-  if ((result.error as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT") return { ok: false, timedOut: true };
-  if (result.error) return { ok: false, timedOut: false, error: result.error.message };
+  const error: NodeJS.ErrnoException | undefined = result.error;
+  if (error?.code === "ETIMEDOUT") return { ok: false, timedOut: true };
+  if (error) return { ok: false, timedOut: false, error: error.message };
   if (result.signal) return { ok: false, timedOut: false, error: `grok killed by ${result.signal}` };
   if (result.status !== 0) {
     const output = (result.stderr || result.stdout || "").trim();
@@ -155,14 +156,14 @@ function runGrokHeadless(prompt: string, cwd: string, timeoutMs: number): GrokRu
 
 /** True when a `grok` executable can be spawned at all (not ENOENT). */
 function grokCliAvailable(): boolean {
-  const probe = spawnSync("grok", ["--version"], { encoding: "utf8" });
-  return (probe.error as NodeJS.ErrnoException | undefined)?.code !== "ENOENT";
+  const { error }: { error?: NodeJS.ErrnoException } = spawnSync("grok", ["--version"], { encoding: "utf8" });
+  return error?.code !== "ENOENT";
 }
 
 /** True when an executable can be spawned at all (not ENOENT). */
 function executableAvailable(cmd: string): boolean {
-  const probe = spawnSync(cmd, ["-version"], { encoding: "utf8" });
-  return (probe.error as NodeJS.ErrnoException | undefined)?.code !== "ENOENT";
+  const { error }: { error?: NodeJS.ErrnoException } = spawnSync(cmd, ["-version"], { encoding: "utf8" });
+  return error?.code !== "ENOENT";
 }
 
 const GROK_SESSIONS_DIR = join(homedir(), ".grok", "sessions");
@@ -203,8 +204,9 @@ function runGrokVideoHeadless(prompt: string, timeoutMs: number): GrokVideoRunRe
     timeout: timeoutMs,
     encoding: "utf8",
   });
-  if ((result.error as NodeJS.ErrnoException | undefined)?.code === "ETIMEDOUT") return { ok: false, timedOut: true };
-  if (result.error) return { ok: false, timedOut: false, error: result.error.message };
+  const error: NodeJS.ErrnoException | undefined = result.error;
+  if (error?.code === "ETIMEDOUT") return { ok: false, timedOut: true };
+  if (error) return { ok: false, timedOut: false, error: error.message };
   if (result.signal) return { ok: false, timedOut: false, error: `grok killed by ${result.signal}` };
   if (result.status !== 0) {
     const output = (result.stderr || result.stdout || "").trim();
@@ -280,7 +282,7 @@ function runFfmpegConvert(mp4Path: string, outPath: string): ConvertResult {
 }
 
 /** `--auto`: same plan/naming/resume logic as the clipboard walk, but drives `grok` headless per card. */
-async function runAutoWalk(themeName: string, entries: readonly ManualBriefEntry[]): Promise<number> {
+function runAutoWalk(themeName: string, entries: readonly ManualBriefEntry[]): number {
   if (!grokCliAvailable()) {
     console.error(`⛔ The grok CLI is not on PATH. Install and sign in to Grok Build, or run without --auto.`);
     return 1;
@@ -339,11 +341,11 @@ async function runAutoWalk(themeName: string, entries: readonly ManualBriefEntry
  * legendary card with no resolved provider yet — the still's own bake-off
  * was never judged — is reported, never guessed at.
  */
-async function runAutoVideoWalk(
+function runAutoVideoWalk(
   themeName: string,
   entries: ReturnType<typeof planLegendaryVideoEntries>["entries"],
   unresolved: readonly string[],
-): Promise<number> {
+): number {
   if (!grokCliAvailable()) {
     console.error(`⛔ The grok CLI is not on PATH. Install and sign in to Grok Build.`);
     return 1;
