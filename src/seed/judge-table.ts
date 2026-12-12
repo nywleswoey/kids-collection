@@ -90,15 +90,17 @@ function shellQuote(s: string): string {
  * test suite exercise directly; the page's inline script re-implements the
  * same algorithm in plain JS (no bundler to share this with the browser) to
  * recompute it as the human changes a dropdown — keep the two in sync.
+ * `animate` appends `--animate`; the page's "Animate legendary cards"
+ * checkbox (off by default) toggles it.
  */
-export function buildPickCommand(theme: string, selections: readonly PickSelection[]): string {
+export function buildPickCommand(theme: string, selections: readonly PickSelection[], animate = false): string {
   let cmd = `pnpm theme-picks ${shellQuote(theme)}`;
   for (const s of selections) {
     if (s.providerId !== undefined && s.providerId !== s.recommended) {
       cmd += ` --use ${shellQuote(`${s.name}=${s.providerId}`)}`;
     }
   }
-  return cmd;
+  return animate ? `${cmd} --animate` : cmd;
 }
 
 export function renderJudgeTable(table: JudgeTable): string {
@@ -175,6 +177,7 @@ select.pick-select{background:#1b1b1b;color:#eee;border:1px solid #333;border-ra
 #cmd-box{position:sticky;top:0;background:#182018;border:1px solid #2a3a2a;border-radius:8px;padding:10px 12px;margin:8px 0 16px;z-index:1}
 #cmd-text{display:block;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,monospace;font-size:12px;margin:6px 0}
 #cmd-copy{background:#2a3a2a;color:#9c6;border:1px solid #3a4a3a;border-radius:4px;padding:4px 10px;font-size:12px;cursor:pointer}
+#animate-label{margin-left:12px;font-size:12px}
 #cmd-copy:hover{background:#344434}
 </style>
 <h1>${esc(table.theme)} — image judge (advisory)</h1>
@@ -192,6 +195,7 @@ ${
 <b>Copy-ready command</b>
 <code id="cmd-text">${escText(initialCommand)}</code>
 <button id="cmd-copy" type="button" onclick="kcCopyCommand()">Copy</button>
+<label id="animate-label"><input id="animate-box" type="checkbox" onchange="kcRecompute()"> Animate legendary cards</label>
 </div>
 <table>
 <thead><tr><th>Card</th>${providerIds.map((p) => `<th>${esc(p)}</th>`).join("")}<th>Judge</th></tr></thead>
@@ -221,6 +225,7 @@ function kcRecompute() {
       cmd += " --use " + kcShellQuote(row.name + "=" + id);
     }
   });
+  if (document.getElementById("animate-box").checked) cmd += " --animate";
   document.getElementById("cmd-text").textContent = cmd;
 }
 

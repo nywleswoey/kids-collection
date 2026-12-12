@@ -3,7 +3,7 @@
  * theme, so the human never hand-edits that file (see
  * `docs/NEW-THEME-RUNBOOK.md` Step 8 and `docs/IMAGE-PIPELINE.md`).
  *
- *   pnpm theme-picks "<Theme Name>" [--use "<Card Name>=<provider>"]...
+ *   pnpm theme-picks "<Theme Name>" [--use "<Card Name>=<provider>"]... [--animate]
  *
  * By default every card's pick is `pnpm theme-images`'s judge recommendation:
  * this reuses that command's `judgeTheme` (`scripts/theme-images/judge-
@@ -24,6 +24,9 @@
  * picks (an override from an earlier run that's no longer in the new set is
  * cleared, not left stale).
  *
+ * `--animate` then runs `pnpm supergrok "<Theme>" --auto-video` (see `run.ts`)
+ * once the picks are written; without it nothing else runs.
+ *
  * Never publishes, never runs `--sync`, and touches no field but `provider`
  * — Step 9 stays a separate, manual `pnpm seed --sync`.
  */
@@ -41,22 +44,14 @@ import {
   type CardRecommendation,
 } from "@/seed/theme-picks";
 import { judgeTheme } from "../theme-images/judge-theme";
-import { parseThemePicksArgs, ThemePicksArgsError } from "./args";
+import { spawnSync } from "node:child_process";
+import { parseThemePicksArgs, ThemePicksArgsError, type ThemePicksArgs } from "./args";
+import { runThemePicks } from "./run";
 
 const SEED_PATH = join(process.cwd(), "seed-content", "cards.json");
 const REVIEW_DIR = join(process.cwd(), "seed-content", "review");
 
-function main(): number {
-  let args;
-  try {
-    args = parseThemePicksArgs(process.argv.slice(2));
-  } catch (err) {
-    if (err instanceof ThemePicksArgsError) {
-      console.error(`⛔ ${err.message}`);
-      return 1;
-    }
-    throw err;
-  }
+function recordPicks(args: ThemePicksArgs): number {
   const { themeName } = args;
 
   const seed = loadSeed(SEED_PATH);
@@ -134,6 +129,25 @@ function main(): number {
   );
   console.log(`\nNothing published. Review the diff, commit, then run Step 9 ("pnpm seed --sync") when ready.`);
   return 0;
+}
+
+function main(): number {
+  let args;
+  try {
+    args = parseThemePicksArgs(process.argv.slice(2));
+  } catch (err) {
+    if (err instanceof ThemePicksArgsError) {
+      console.error(`⛔ ${err.message}`);
+      return 1;
+    }
+    throw err;
+  }
+  return runThemePicks(args, {
+    record: () => recordPicks(args),
+    // The supergrok script runs on import, so it is reused as a child process, not called.
+    animate: (themeName) =>
+      spawnSync("pnpm", ["supergrok", themeName, "--auto-video"], { stdio: "inherit" }).status ?? 1,
+  });
 }
 
 process.exitCode = main();

@@ -1,3 +1,4 @@
+import vm from "node:vm";
 import { describe, expect, it } from "vitest";
 import { buildPickCommand, renderJudgeTable, type JudgeTableRow, type PickSelection } from "../src/seed/judge-table";
 
@@ -193,5 +194,43 @@ describe("buildPickCommand", () => {
     expect(
       buildPickCommand('Odd "Theme"', [sel("A", "cloudflare-sdxl", "cloudflare-sdxl"), sel("B", "supergrok-manual")]),
     ).toBe('pnpm theme-picks "Odd \\"Theme\\"" --use "B=supergrok-manual"');
+  });
+});
+
+describe("--animate in the copy-command", () => {
+  const html = renderJudgeTable({
+    theme: "Warriors",
+    rows: [row({ outcome: { status: "judged", winner: "cloudflare-sdxl", reason: "sharper lines" } })],
+  });
+
+  it("appends --animate only when asked", () => {
+    const selections: PickSelection[] = [{ name: "A", providerId: "cloudflare-sdxl", recommended: "cloudflare-sdxl" }];
+    expect(buildPickCommand("Warriors", selections, true)).toBe('pnpm theme-picks "Warriors" --animate');
+    expect(buildPickCommand("Warriors", selections)).toBe('pnpm theme-picks "Warriors"');
+  });
+
+  it("renders an unchecked 'Animate legendary cards' box and a first command without the flag", () => {
+    expect(html).toMatch(/<input id="animate-box" type="checkbox" onchange="kcRecompute\(\)"> Animate legendary cards/);
+    expect(html).toContain(`pnpm theme-picks "Warriors"</code>`);
+  });
+
+  it("the page script adds --animate to the command only while the box is ticked", () => {
+    const script = html.slice(html.indexOf("<script>") + 8, html.lastIndexOf("</script>"));
+    const cmd = { textContent: "" };
+    const box = { checked: false };
+    const document = {
+      querySelectorAll: () => [{ getAttribute: () => "Longbowman", value: "cloudflare-sdxl" }],
+      getElementById: (id: string) => (id === "animate-box" ? box : cmd),
+    };
+    const context = vm.createContext({ document });
+    vm.runInContext(script, context);
+    const run = () => void vm.runInContext("kcRecompute()", context);
+    expect(cmd.textContent).toBe('pnpm theme-picks "Warriors"');
+    box.checked = true;
+    run();
+    expect(cmd.textContent).toBe('pnpm theme-picks "Warriors" --animate');
+    box.checked = false;
+    run();
+    expect(cmd.textContent).toBe('pnpm theme-picks "Warriors"');
   });
 });

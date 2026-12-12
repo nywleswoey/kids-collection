@@ -10,7 +10,7 @@ text; read that first.
 | `pnpm contact-sheet "<Theme>"` | `contact-sheet/` | Subject x provider review grid for one theme. |
 | `pnpm supergrok "<Theme>" [--auto\|--auto-video]` | `supergrok-helper/` | The Grok lane: manual clipboard walk, headless `grok` CLI drawing, or legendary animation. |
 | `pnpm theme-images "<Theme>"` | `theme-images/` | Grok and Cloudflare lanes concurrently plus an advisory `claude` judge. |
-| `pnpm theme-picks "<Theme>"` | `theme-picks/` | Write the judged picks into `cards.json`. |
+| `pnpm theme-picks "<Theme>" [--animate]` | `theme-picks/` | Write the judged picks into `cards.json`; `--animate` then runs supergrok `--auto-video`. |
 | `pnpm pokemon-anim` | `pokemon-anim/` | Local, no-AI animation for Pokémon region cards. |
 | `pnpm reconcile [--fix [--yes]]` | `reconcile/` | Audit broken sets in the live DB. Read-only until `--yes`. |
 | `pnpm backup:verify`, nightly `backup.yml` | `backup/` | Restore-drill row-count checks and the migration gate. Must stay `node:`-only (runs under plain `node`). |
