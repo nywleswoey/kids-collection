@@ -24,13 +24,16 @@ interface ThemePicksUse {
 export interface ThemePicksArgs {
   themeName: string;
   uses: readonly ThemePicksUse[];
+  /** After the picks are written, also run `pnpm supergrok "<Theme>" --auto-video`. */
+  animate: boolean;
 }
 
 const USAGE =
-  'Usage: pnpm theme-picks "<Theme Name>" [--use "<Card Name>=<provider>"]...\n' +
+  'Usage: pnpm theme-picks "<Theme Name>" [--use "<Card Name>=<provider>"]... [--animate]\n' +
   "   The theme name must match seed-content/cards.json exactly.\n" +
   '   --use may be repeated; <provider> is a registered provider id (see\n' +
-  "   src/seed/providers/index.ts) or a short alias such as grok/cloudflare.";
+  "   src/seed/providers/index.ts) or a short alias such as grok/cloudflare.\n" +
+  "   --animate then animates the theme's legendary cards (pnpm supergrok --auto-video).";
 
 export function parseThemePicksArgs(argv: readonly string[]): ThemePicksArgs {
   let values: Record<string, unknown>;
@@ -40,6 +43,7 @@ export function parseThemePicksArgs(argv: readonly string[]): ThemePicksArgs {
       args: [...argv],
       options: {
         use: { type: "string", multiple: true },
+        animate: { type: "boolean" },
       },
       strict: true,
       allowPositionals: true,
@@ -67,5 +71,5 @@ export function parseThemePicksArgs(argv: readonly string[]): ThemePicksArgs {
     return { cardName: raw.slice(0, eq).trim(), providerRaw: raw.slice(eq + 1).trim() };
   });
 
-  return { themeName, uses };
+  return { themeName, uses, animate: values.animate === true };
 }

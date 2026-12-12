@@ -85,7 +85,7 @@ A lane is one registered image provider in `src/seed/providers/index.ts`.
 
 ## `pnpm theme-picks` - record the pick
 
-- `pnpm theme-picks "<Theme Name>" [--use "<Card Name>=<provider>"]...`
+- `pnpm theme-picks "<Theme Name>" [--use "<Card Name>=<provider>"]... [--animate]`
   (`scripts/theme-picks/`, runbook Step 8) writes the bake-off pick into
   `cards.json` so nobody hand-edits it. Hand-editing is a documented fallback only.
 - Default pick per card: `theme-images`'s judge recommendation, read from its
@@ -97,6 +97,9 @@ A lane is one registered image provider in `src/seed/providers/index.ts`.
   theme's previous picks.
 - A card with no recommendation and no override refuses the whole run, by name,
   before any write.
+- `--animate` (`scripts/theme-picks/run.ts`) runs `pnpm supergrok "<Theme Name>"
+  --auto-video` as a child process only after the write succeeded. If that
+  fails, the picks stand and the standalone command re-runs it.
 
 ## Animations
 

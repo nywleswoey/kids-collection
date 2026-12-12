@@ -645,6 +645,10 @@ A card with no judged recommendation (unjudged or no candidate at all) and no `-
 whole run — the command lists every such card, by name, and writes nothing. Run `pnpm theme-images` again
 to judge it, or pass its own `--use`.
 
+Add `--animate` to also animate the theme's legendary cards once the picks are written (see "Optional —
+animate the legendary cards" below). The review page's "Animate legendary cards" box (off by default) adds it
+to the copy-ready command.
+
 `--sync` resolves `card.provider ?? theme.provider` and publishes **that** provider's reviewed bytes — the
 command above is what sets that resolution up.
 
@@ -660,10 +664,17 @@ unknown id to have it print every registered one.
 
 ### Optional — animate the legendary cards
 
-Once the picks are recorded, a legendary card may also get a short looping animation of its picked still:
+Once the picks are recorded, a legendary card may also get a short looping animation of its picked still. Either
+add the flag to Step 8 (it runs only after the picks are written, never when they are refused):
 
 ```bash
-pnpm supergrok "<Theme Name>" --auto-video   # needs grok signed in, plus `brew install ffmpeg webp`
+pnpm theme-picks "<Theme Name>" --animate    # needs grok signed in, plus `brew install ffmpeg webp`
+```
+
+or run the animation alone, which is also how you re-run it if it failed (the recorded picks stand):
+
+```bash
+pnpm supergrok "<Theme Name>" --auto-video
 ```
 
 It animates only legendary cards whose picked still is already in `seed-content/review/`; one with no pick yet is

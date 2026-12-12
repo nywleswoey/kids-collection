@@ -3,13 +3,14 @@ import { parseThemePicksArgs, ThemePicksArgsError } from "../scripts/theme-picks
 
 describe("parseThemePicksArgs", () => {
   it("parses a single positional theme name with no overrides", () => {
-    expect(parseThemePicksArgs(["Ocean Machines"])).toEqual({ themeName: "Ocean Machines", uses: [] });
+    expect(parseThemePicksArgs(["Ocean Machines"])).toEqual({ themeName: "Ocean Machines", uses: [], animate: false });
   });
 
   it("parses one --use override, splitting on the first '='", () => {
     expect(parseThemePicksArgs(["Artillery", "--use", "Mons Meg=cloudflare-sdxl"])).toEqual({
       themeName: "Artillery",
       uses: [{ cardName: "Mons Meg", providerRaw: "cloudflare-sdxl" }],
+      animate: false,
     });
   });
 
@@ -22,6 +23,7 @@ describe("parseThemePicksArgs", () => {
         { cardName: "Mons Meg", providerRaw: "grok" },
         { cardName: "Catapult", providerRaw: "cloudflare" },
       ],
+      animate: false,
     });
   });
 
@@ -29,6 +31,7 @@ describe("parseThemePicksArgs", () => {
     expect(parseThemePicksArgs(["Artillery", "--use", "Mons Meg=a=b"])).toEqual({
       themeName: "Artillery",
       uses: [{ cardName: "Mons Meg", providerRaw: "a=b" }],
+      animate: false,
     });
   });
 
@@ -51,5 +54,13 @@ describe("parseThemePicksArgs", () => {
   it("throws on a --use with an empty card name or empty provider", () => {
     expect(() => parseThemePicksArgs(["Artillery", "--use", "=cloudflare-sdxl"])).toThrow(ThemePicksArgsError);
     expect(() => parseThemePicksArgs(["Artillery", "--use", "Mons Meg="])).toThrow(ThemePicksArgsError);
+  });
+
+  it("parses --animate as a switch alongside --use, off when absent", () => {
+    expect(parseThemePicksArgs(["Artillery", "--animate", "--use", "Mons Meg=grok"])).toEqual({
+      themeName: "Artillery",
+      uses: [{ cardName: "Mons Meg", providerRaw: "grok" }],
+      animate: true,
+    });
   });
 });
