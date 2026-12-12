@@ -37,7 +37,7 @@ const seedCardSchema = z.object({
   eduText: z.string().trim().min(1).max(120),
   imagePrompt: z.string().trim().min(1),
   // Source backing the fact / legend origin — must be a real URL (U4-FR5, NFR4).
-  sourceUrl: z.string().url(),
+  sourceUrl: z.url(),
   /**
    * Which provider's bake-off candidate `--sync` should publish for this card
    * (#63, #67). A sparse OVERRIDE — a card without one inherits its theme's
@@ -73,7 +73,7 @@ const themeSeedSchema = z
     // FR2 — exactly 30 cards.
     if (theme.cards.length !== CARDS_PER_THEME) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["cards"],
         message: `${theme.name}: expected ${CARDS_PER_THEME} cards, found ${theme.cards.length}`,
       });
@@ -87,7 +87,7 @@ const themeSeedSchema = z
       const expected = RARITIES.map((r) => RARITY_PYRAMID[r]).join("/");
       const actual = RARITIES.map((r) => `${r}=${found[r]}`).join(" ");
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         path: ["cards"],
         message: `${theme.name}: expected ${expected}, found ${actual}`,
       });
@@ -112,7 +112,7 @@ export const seedFileSchema = z
         const first = seen.get(card.name);
         if (first !== undefined) {
           ctx.addIssue({
-            code: z.ZodIssueCode.custom,
+            code: "custom",
             path: ["themes"],
             message: `duplicate card name "${card.name}" in themes: ${first}, ${theme.name}`,
           });
