@@ -448,8 +448,8 @@ developer). No security scanning. Lint and dead-code checks run in `fast-gate` (
 **Enforcement status — enforced since 2026-08-09.** `.github/workflows/ci.yml` supplies the checks and
 **branch protection on `main` makes them binding**.
 
-- **The workflow**: three jobs on `pull_request` and on `push: main`, the third, **`pg-select`**, deciding
-  what the second runs. **`fast-gate`** runs `typecheck`,
+- **The workflow**: three jobs. **`fast-gate`** and **`pg-gate`** run on `pull_request` and on `push: main`;
+  the third, **`pg-select`**, runs on `pull_request` only and decides what `pg-gate` runs. **`fast-gate`** runs `typecheck`,
   `pnpm lint`, `pnpm knip`, `pnpm test` and `build` (**54–103s, mean 71**, measured before lint and knip
   joined it); **`pg-gate`** runs `pnpm pg:up` and then the Postgres test files the change reaches, or all of
   `pnpm test:pg` on a push to `main` or when `pg-select` does not succeed with a list

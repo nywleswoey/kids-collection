@@ -50,7 +50,7 @@ const LISTINGS: { listing: Listing; answer: "all" | "none" | { files: string[] }
 
 type Outcome = "all" | "none" | { files: string[] };
 
-// The expected answer: every change forced, or a listing that is not trusted, runs all.
+// The expected answer: any forced change, or a listing that is not trusted, runs all.
 function expected(changes: Case[] | null, answer: Outcome): Outcome {
   if (changes === null || changes.some((change) => change.forced)) return "all";
   return answer;

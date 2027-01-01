@@ -386,11 +386,13 @@ jobs:
     # skipped job counts as passed. Every other outcome runs this job: a failed,
     # missing or cancelled selection runs everything, and so does a push to
     # `main`, where pg-select is skipped. `always()` lets the job start after a
-    # needed job does not succeed. The second clause has no `!cancelled()`: with
-    # one, a run cancelled after a selection that chose files would make this
-    # job Skipped, and a skipped job passes, where a cancelled one blocks. A
-    # superseded run's pending pg-gate is cancelled by the concurrency group.
-    if: ${{ always() && (needs.pg-select.result != 'success' || needs.pg-select.outputs.mode != 'none') }}
+    # needed job does not succeed. The `!cancelled()` in the second clause lets a
+    # superseded run stop a pg-gate that has already started: without it the
+    # condition stays true on cancellation and the job runs to its 15-minute
+    # limit, holding up the new push's run. The cost is an instant: a cancel that
+    # lands after pg-select succeeded with files and before GitHub reads this
+    # condition leaves pg-gate Skipped, as main's cancelled runs always have.
+    if: ${{ always() && (needs.pg-select.result != 'success' || (!cancelled() && needs.pg-select.outputs.mode != 'none')) }}
 
     # A hang detector, not a budget: locally this is ~55s of tests on top of ~3s
     # of container start. It is set higher than fast-gate's 10 because `pg:up`
