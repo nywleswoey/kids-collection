@@ -387,11 +387,15 @@ jobs:
     # missing or cancelled selection runs everything, and so does a push to
     # `main`, where pg-select is skipped. `always()` lets the job start after a
     # needed job does not succeed. The `!cancelled()` in the second clause lets a
-    # superseded run stop a pg-gate that has already started: without it the
-    # condition stays true on cancellation and the job runs to its 15-minute
-    # limit, holding up the new push's run. The cost is an instant: a cancel that
-    # lands after pg-select succeeded with files and before GitHub reads this
-    # condition leaves pg-gate Skipped, as main's cancelled runs always have.
+    # superseded run stop a pg-gate that has already started, after a selection
+    # that succeeded with files; a cancelled or failed selection keeps the first
+    # clause true, so its pg-gate runs. Without the guard, a superseded pg-gate
+    # would run to its end, up to 15 minutes, and hold up the new push's run. The
+    # cost is an instant that is new with pg-select: a cancel that lands after
+    # pg-select succeeded with files and before GitHub reads this condition leaves
+    # pg-gate Skipped, where on main a cancelled run leaves its check cancelled,
+    # which blocks. It is accepted because a superseded run belongs to a commit
+    # that is no longer the pull request's head.
     if: ${{ always() && (needs.pg-select.result != 'success' || (!cancelled() && needs.pg-select.outputs.mode != 'none')) }}
 
     # A hang detector, not a budget: locally this is ~55s of tests on top of ~3s
