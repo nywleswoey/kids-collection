@@ -71,7 +71,7 @@ src/features/         domain features, one folder each (listed in src/features/R
 src/auth/             NextAuth config
 src/db/               Drizzle schema, client, migrations
 src/lib/              env, types, avatars, server-action shape, pure logic
-scripts/              offline CLIs, one pnpm script each (listed in scripts/README.md)
+scripts/              offline CLIs, one pnpm script each, plus ci/ for CI's Postgres test selection (listed in scripts/README.md)
 seed-content/         card/theme source data (cards.json, provenance.json)
 docs/                 runbooks (new theme, image pipeline, restore, passkey cutover, migration notes)
 .claude/              Claude Code config (commands)

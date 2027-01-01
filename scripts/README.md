@@ -1,8 +1,8 @@
 # `scripts/` - offline CLIs
 
 None of this runs in the web app. Each folder is one `pnpm` script (see
-`package.json`). Every entry point starts with a doc comment that is its usage
-text; read that first.
+`package.json`), except `ci/`, which CI runs (see the last row). Every entry point
+starts with a doc comment that is its usage text; read that first.
 
 | Command | Folder | Does |
 |---|---|---|
@@ -14,6 +14,7 @@ text; read that first.
 | `pnpm pokemon-anim` | `pokemon-anim/` | Local, no-AI animation for Pokémon region cards. |
 | `pnpm reconcile [--fix [--yes]]` | `reconcile/` | Audit broken sets in the live DB. Read-only until `--yes`. |
 | `pnpm backup:verify`, nightly `backup.yml` | `backup/` | Restore-drill row-count checks and the migration gate. Must stay `node:`-only (runs under plain `node`). |
+| `pnpm exec tsx scripts/ci/select-pg-tests.ts`, CI's `pg-select` job | `ci/` | Lists the Postgres test files a pull request reaches, or says to run them all. Not a pnpm script; its rule is in `.github/workflows/ci.yml`. |
 
 Procedure for a new theme: `docs/NEW-THEME-RUNBOOK.md`. How the lanes are
 built: `docs/IMAGE-PIPELINE.md`.

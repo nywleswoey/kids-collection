@@ -1,7 +1,10 @@
 # All four gates technical-environment.md declares — typecheck, the unit and
 # property-based suite, a real production build, and the pg integration suite —
 # split across two jobs: `fast-gate` needs nothing but Node, `pg-gate` needs
-# Docker containers. Nothing reaches `main` without both.
+# Docker containers. Nothing reaches `main` without both. On a pull request,
+# `pg-gate` runs only the Postgres test files the change reaches (`pg-select`
+# decides; see its comment) and is skipped when it reaches none. A push to
+# `main` always runs all of them.
 #
 # Why this file exists: Property-Based Testing is a *blocking* constraint carried
 # from the product definition, and until now it was enforced by one person
@@ -33,11 +36,12 @@
 # `Product-Definition/technical-environment.md`, *Enforcement status*.
 #
 # No secrets, deliberately. The repository is public, and every gate below still
-# passes with the environment completely empty. There are exactly two `env:`
-# blocks in this file and neither is a credential: an obviously-fake `.invalid`
-# URL that `next build` only parses, and FC_NUM_RUNS, which makes the property
-# search deeper but never makes it possible. (pg-gate has no `env:` at all — its
-# connection details are committed in tests-pg/, and point at a throwaway
+# passes with the environment completely empty. There are three `env:` blocks
+# in this file and none is a credential: an obviously-fake `.invalid` URL that
+# `next build` only parses, FC_NUM_RUNS, which makes the property search deeper
+# but never makes it possible, and the pg-gate integration step's variables,
+# which only carry pg-select's result and the names of the files it chose. (The
+# pg connection details are committed in tests-pg/, and point at a throwaway
 # container this workflow starts.) A workflow that holds no secret cannot leak
 # one, which beats being careful with it. In particular NOTHING here may reach
 # the production database.
@@ -126,14 +130,16 @@ permissions:
   contents: read
 
 jobs:
-  # Each job id IS a check name branch protection will require (#24) — there are
-  # now TWO: `fast-gate` and `pg-gate`. Neither job has a `name:` key, so there
-  # is exactly one string per check to get right instead of two that can drift.
+  # Two job ids ARE check names branch protection requires (#24): `fast-gate`
+  # and `pg-gate`. Neither has a `name:` key, so there is exactly one string per
+  # check to get right instead of two that can drift. `pg-select` is the third
+  # job and is NOT required: it only decides what pg-gate runs, and a required
+  # check may only ever be one of the two above.
   #
-  # Renaming either job silently detaches the protection rule from the check it
-  # was protecting: the rule goes on waiting for a check that no longer reports,
-  # and the PR sits pending forever rather than failing loudly. Treat both names
-  # as published.
+  # Renaming fast-gate or pg-gate silently detaches the protection rule from the
+  # check it was protecting: the rule goes on waiting for a check that no longer
+  # reports, and the PR sits pending forever rather than failing loudly. Treat
+  # both names as published.
   fast-gate:
     runs-on: ubuntu-latest
 
@@ -247,12 +253,14 @@ jobs:
       # per `fc.assert` site rather than 100. Property-Based Testing is a *blocking*
       # constraint (OQ-T-2), and mechanising a shallow search would close that
       # question only nominally. The runner is where depth is nearly free: nobody
-      # is waiting on it, and `pg-gate` usually sets the PR's wall-clock either
-      # way, so this mostly costs nothing.
+      # is waiting on it, and a full `pg-gate` usually sets the PR's wall-clock
+      # either way, so this mostly costs nothing. A pull request that pg-gate
+      # selects down to a few files, or skips, has a shorter pg-gate, so this
+      # job then sets the wall-clock more often.
       #
       # "Nearly" and "usually" are doing real work in that sentence, and they
       # replace a flat claim of ~90s of slack. The two jobs' ranges OVERLAP:
-      # fast-gate is 54-103s and pg-gate 103-166s, so on an unlucky pairing —
+      # fast-gate is 54-103s and a full pg-gate 103-166s, so on an unlucky pairing —
       # slow fast-gate, fast pg-gate — this job becomes the critical path rather
       # than hiding behind it. The slack is ~70s at the means and 0s at the
       # extremes. Still the right trade for a blocking constraint, but if this
@@ -294,6 +302,52 @@ jobs:
           DATABASE_URL: postgres://ci:ci@db.invalid/ci?sslmode=require
         run: pnpm build
 
+  # Chooses which Postgres tests pg-gate runs. It runs on every pull request and
+  # is skipped on a push to `main`, where pg-gate runs everything. It is not a
+  # required check: pg-gate is, and pg-gate's condition reads this job's outputs.
+  # The selection is `vitest list --changed HEAD^1`, the pg test files a change
+  # reaches through imports, plus a forced list that runs every test for any
+  # change the import graph cannot follow: the lockfile and configs, the
+  # migrations, the pg fixtures, this workflow, the selection script, any file
+  # deleted or renamed under src/, tests/ or tests-pg/, and any path git quotes.
+  # The logic lives in scripts/ci/select-pg-tests.ts, whose bounded check is in
+  # tests/ci-pg-selection.test.ts.
+  #
+  # The mode is written last, so a job that fails before writing one gives no
+  # mode, and pg-gate then runs everything. pg-gate is skipped only when this
+  # job succeeded and selected no file.
+  pg-select:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.select.outputs.mode }}
+      files: ${{ steps.select.outputs.files }}
+    steps:
+      # `fetch-depth: 2` so that HEAD^1 exists. On a pull request HEAD is the
+      # merge result and HEAD^1 is the base branch it merges into.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      # The same preamble as fast-gate and pg-gate; see fast-gate above.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      # `vitest list` reads the installed packages, so the selection needs the
+      # same frozen install as the gates it decides.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Select the Postgres tests this change reaches
+        id: select
+        run: pnpm exec tsx scripts/ci/select-pg-tests.ts
+
   # The fourth declared gate: the integration suite, `pnpm test:pg` — the shared
   # store contracts run a second time against the REAL pg adapters, which is what
   # makes the Store seam more than an interface nobody tests twice.
@@ -326,6 +380,20 @@ jobs:
   # fails the build, so the local file is demonstrably the source.
   pg-gate:
     runs-on: ubuntu-latest
+    needs: pg-select
+
+    # Skipped only when pg-select succeeded and selected no file, because a
+    # skipped job counts as passed. Every other outcome runs this job: a failed,
+    # missing or cancelled selection runs everything, and so does a push to
+    # `main`, where pg-select is skipped. `always()` lets the job start after a
+    # needed job does not succeed. `!cancelled()` lets a superseded run stop a
+    # pg-gate that started after a successful selection; without it that job
+    # would run to its end and hold up the new push's run. It leaves one instant
+    # open: a cancel that lands after pg-select succeeded with files and before
+    # GitHub reads this condition leaves pg-gate Skipped, which passes. That is
+    # accepted because a superseded run belongs to a commit that is no longer the
+    # pull request's head.
+    if: ${{ always() && (needs.pg-select.result != 'success' || (!cancelled() && needs.pg-select.outputs.mode != 'none')) }}
 
     # A hang detector, not a budget: locally this is ~55s of tests on top of ~3s
     # of container start. It is set higher than fast-gate's 10 because `pg:up`
@@ -345,11 +413,11 @@ jobs:
       # off, and why the action majors are the latest ones.
       #
       # The duplication has a bound, and it is checked rather than assumed: this
-      # preamble appears in exactly three places (both jobs here and backup.yml),
-      # it changed in all three in one commit (#31), and a mismatch between them
-      # is visible in a single `grep -rn 'uses:' .github/workflows`. That is a
-      # cheaper guarantee than a fourth file that can silently drift from what
-      # every job actually runs.
+      # preamble appears in exactly three places, the three jobs in this file
+      # (pg-select, fast-gate and pg-gate), and a mismatch between them is visible
+      # in a single `grep -rn 'uses:' .github/workflows`. That is a cheaper
+      # guarantee than a fourth file that can silently drift from what every job
+      # actually runs.
       - uses: actions/setup-node@v7
         with:
           node-version-file: package.json
@@ -393,12 +461,17 @@ jobs:
       - name: Start Postgres and the Neon HTTP proxy
         run: pnpm pg:up
 
-      # No env block, and none needed: tests-pg/setup.ts hardcodes both the local
-      # proxy endpoint and postgres://postgres:postgres@localhost:5499/main. That
-      # is a container this job just created and the runner will destroy — the
-      # credentials are as public as the compose file they come from.
+      # No connection env, and none needed: tests-pg/setup.ts hardcodes both the
+      # local proxy endpoint and postgres://postgres:postgres@localhost:5499/main.
+      # That is a container this job just created and the runner will destroy —
+      # the credentials are as public as the compose file they come from.
       #
-      # Exactly 3 tests skip, and the count of skips is the number worth
+      # The env below only chooses which files run. It runs the files the
+      # selection listed only when pg-select succeeded and chose some; in every
+      # other case it runs the whole `pnpm test:pg`. The names it passes are
+      # validated by scripts/ci/select-pg-tests.ts before they reach here.
+      #
+      # On a full run, exactly 3 tests skip, and the count of skips is the number worth
       # stating here — the pass count moves with every suite added, and a stale
       # tally in a comment is worse than none. The 3 are `it.runIf(properties)`
       # in the shared contracts, switched off by `{ properties: false }` at each
@@ -421,7 +494,16 @@ jobs:
       # (#17) where the trigger to investigate properly is written down.
       - name: Integration tests against the pg adapters
         id: integration
-        run: pnpm test:pg
+        env:
+          SELECT_RESULT: ${{ needs.pg-select.result }}
+          SELECT_MODE: ${{ needs.pg-select.outputs.mode }}
+          SELECT_FILES: ${{ needs.pg-select.outputs.files }}
+        run: |
+          if [ "$SELECT_RESULT" = "success" ] && [ "$SELECT_MODE" = "some" ]; then
+            pnpm exec vitest run --config vitest.pg.config.ts $SELECT_FILES
+          else
+            pnpm test:pg
+          fi
 
       # The runner is destroyed with the containers on it, so the logs die with
       # them unless they are printed here. They matter because the interesting
