@@ -1,19 +1,12 @@
 import { describe, it, expect } from "vitest";
-import {
-  parseNameStatus,
-  selectPg,
-  type ChangedFile,
-  type Listing,
-} from "../scripts/ci/select-pg-tests";
+import { forcedReason, parseNameStatus, selectPg, type ChangedFile, type Listing } from "../scripts/ci/select-pg-tests";
 
 /**
  * Rule: an unknown or failed selection never skips a database test.
  *
- * Every `forced` flag below is written by hand from the plan's forced list, not
- * read from the code under test. The expected selection is computed from these
- * flags and the listing, then compared with the whole result. Checked over every
- * change of up to two files from this table, against every listing kind, for
- * each event: bounded, not sampled.
+ * Every `forced` flag and every expected answer below is written by hand, not
+ * read from the code under test. Checked over every change of up to two files
+ * from this table, against every listing, bounded and not sampled.
  */
 type Case = { file: ChangedFile; forced: boolean };
 
@@ -35,6 +28,7 @@ const CASES: Case[] = [
   { file: { path: "src/features/quiz/old.ts", deleted: true }, forced: true },
   { file: { path: "tests/old.test.ts", deleted: true }, forced: true },
   { file: { path: "tests-pg/old.pg.test.ts", deleted: true }, forced: true },
+  { file: { path: '"docs/caf\\303\\251.md"', deleted: false }, forced: true },
   { file: { path: "docs/old.md", deleted: true }, forced: false },
   { file: { path: "docs/notes.md", deleted: false }, forced: false },
   { file: { path: "src/db/schema.ts", deleted: false }, forced: false },
@@ -42,48 +36,44 @@ const CASES: Case[] = [
   { file: { path: "tests-pg/pool-order.pg.test.ts", deleted: false }, forced: false },
 ];
 
-const LISTINGS: Listing[] = [
-  { ok: false, stdout: "" },
-  { ok: false, stdout: "tests-pg/pool-order.pg.test.ts\n" },
-  { ok: true, stdout: "" },
-  { ok: true, stdout: "tests-pg/pool-order.pg.test.ts\n" },
-  { ok: true, stdout: "tests-pg/pool-order.pg.test.ts\nError: something went wrong\n" },
+// Each listing with its answer written out by hand.
+const LISTINGS: { listing: Listing; answer: "all" | "none" | { files: string[] } }[] = [
+  { listing: { ok: false, stdout: "" }, answer: "all" },
+  { listing: { ok: false, stdout: "tests-pg/pool-order.pg.test.ts\n" }, answer: "all" },
+  { listing: { ok: true, stdout: "" }, answer: "none" },
+  { listing: { ok: true, stdout: "tests-pg/pool-order.pg.test.ts\n" }, answer: { files: ["tests-pg/pool-order.pg.test.ts"] } },
+  {
+    listing: { ok: true, stdout: "tests-pg/pool-order.pg.test.ts\nError: something went wrong\n" },
+    answer: "all",
+  },
 ];
 
-const EVENTS = ["pull_request", "push", ""];
-const PG_TEST_FILE = /^tests-pg\/[\w.-]+\.pg\.test\.ts$/;
+type Outcome = "all" | "none" | { files: string[] };
 
-type Outcome = { mode: "all" } | { mode: "none" } | { mode: "some"; files: string[] };
-
-// The expected outcome, from the hand-written flags and the listing alone.
-function expected(event: string, changes: Case[] | null, listing: Listing): Outcome {
-  if (event !== "pull_request" || changes === null) return { mode: "all" };
-  if (changes.some((change) => change.forced)) return { mode: "all" };
-  if (!listing.ok) return { mode: "all" };
-  const lines = listing.stdout.split("\n").map((line) => line.trim()).filter((line) => line !== "");
-  if (lines.some((line) => !PG_TEST_FILE.test(line))) return { mode: "all" };
-  if (lines.length === 0) return { mode: "none" };
-  return { mode: "some", files: lines };
+// The expected answer: every change forced, or a listing that is not trusted, runs all.
+function expected(changes: Case[] | null, answer: Outcome): Outcome {
+  if (changes === null || changes.some((change) => change.forced)) return "all";
+  return answer;
 }
 
-function actual(event: string, changes: Case[] | null, listing: Listing): Outcome {
+function actual(changes: Case[] | null, listing: Listing): Outcome {
   const selection = selectPg({
-    event,
     changed: changes === null ? null : changes.map((change) => change.file),
     listing,
   });
-  return selection.mode === "some" ? { mode: "some", files: selection.files } : { mode: selection.mode };
+  if (selection.mode === "some") return { files: selection.files };
+  return selection.mode;
 }
 
 describe("pg test selection", () => {
   it("forces every test for each path the plan names, and for no other path", () => {
     for (const change of CASES) {
-      const outcome = actual("pull_request", [change], { ok: true, stdout: "" });
-      expect(outcome.mode, change.file.path).toBe(change.forced ? "all" : "none");
+      const outcome = actual([change], { ok: true, stdout: "" });
+      expect(outcome, change.file.path).toBe(change.forced ? "all" : "none");
     }
   });
 
-  it("matches the expected selection for every change of up to two files, listing and event", () => {
+  it("matches the hand-written answer for every change of up to two files and every listing", () => {
     const sets: (Case[] | null)[] = [null, []];
     for (let i = 0; i < CASES.length; i++) {
       sets.push([CASES[i]]);
@@ -91,14 +81,11 @@ describe("pg test selection", () => {
     }
     let skips = 0;
     let somes = 0;
-    for (const event of EVENTS) {
-      for (const changes of sets) {
-        for (const listing of LISTINGS) {
-          const want = expected(event, changes, listing);
-          expect(actual(event, changes, listing)).toEqual(want);
-          if (want.mode === "none") skips++;
-          if (want.mode === "some") somes++;
-        }
+    for (const changes of sets) {
+      for (const { listing, answer } of LISTINGS) {
+        expect(actual(changes, listing)).toEqual(expected(changes, answer));
+        if (expected(changes, answer) === "none") skips++;
+        if (typeof expected(changes, answer) !== "string") somes++;
       }
     }
     // The check must reach the skip and the listed-files cases, or it proves nothing.
@@ -106,15 +93,16 @@ describe("pg test selection", () => {
     expect(somes).toBeGreaterThan(0);
   });
 
-  it("treats a rename as a delete of its old path, so a rename out of src/ forces every test", () => {
-    expect(parseNameStatus("R100\tsrc/features/quiz/old.ts\tsrc/features/quiz/new.ts\n")).toEqual([
+  it("reads a rename as a delete and an add, so a rename out of src/ forces every test", () => {
+    const changed = parseNameStatus("D\tsrc/features/quiz/old.ts\nA\tsrc/features/quiz/new.ts\n");
+    expect(changed).toEqual([
       { path: "src/features/quiz/old.ts", deleted: true },
       { path: "src/features/quiz/new.ts", deleted: false },
     ]);
-    expect(actual("pull_request", [{ file: { path: "src/features/quiz/old.ts", deleted: true }, forced: true }], { ok: true, stdout: "" }).mode).toBe("all");
-    expect(parseNameStatus("R100\tdocs/a.md\tdocs/b.md\n")).toEqual([
-      { path: "docs/a.md", deleted: true },
-      { path: "docs/b.md", deleted: false },
-    ]);
+    expect(selectPg({ changed, listing: { ok: true, stdout: "" } })).toEqual({
+      mode: "all",
+      reason: "deleted or renamed src/features/quiz/old.ts",
+    });
+    expect(forcedReason({ path: "docs/b.md", deleted: false })).toBeNull();
   });
 });

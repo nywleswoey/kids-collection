@@ -302,21 +302,22 @@ jobs:
           DATABASE_URL: postgres://ci:ci@db.invalid/ci?sslmode=require
         run: pnpm build
 
-  # Chooses which Postgres tests pg-gate runs, and it runs on every pull request
-  # and push. It is not a required check: pg-gate is, and pg-gate's condition
-  # reads this job's outputs. The selection is `vitest list --changed HEAD^1`,
-  # the pg test files a change reaches through imports, plus a forced list that
-  # runs every test for any change the import graph cannot follow: the
-  # lockfile and configs, the migrations, the pg fixtures, this workflow, the
-  # selection script, and any file deleted or renamed under src/, tests/ or
-  # tests-pg/. A push to `main` always selects everything. The logic lives in
-  # scripts/ci/select-pg-tests.ts, whose bounded check is in
+  # Chooses which Postgres tests pg-gate runs. It runs on every pull request and
+  # is skipped on a push to `main`, where pg-gate runs everything. It is not a
+  # required check: pg-gate is, and pg-gate's condition reads this job's outputs.
+  # The selection is `vitest list --changed HEAD^1`, the pg test files a change
+  # reaches through imports, plus a forced list that runs every test for any
+  # change the import graph cannot follow: the lockfile and configs, the
+  # migrations, the pg fixtures, this workflow, the selection script, any file
+  # deleted or renamed under src/, tests/ or tests-pg/, and any path git quotes.
+  # The logic lives in scripts/ci/select-pg-tests.ts, whose bounded check is in
   # tests/ci-pg-selection.test.ts.
   #
   # The mode is written last, so a job that fails before writing one gives no
   # mode, and pg-gate then runs everything. pg-gate is skipped only when this
   # job succeeded and selected no file.
   pg-select:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
@@ -382,13 +383,14 @@ jobs:
     needs: pg-select
 
     # Skipped only when pg-select succeeded and selected no file, because a
-    # skipped job counts as passed. Every other outcome runs this job: a failed
-    # or missing selection runs everything, and so does a run cancelled while
-    # pg-select is still going. A cancelled job blocks, where a skipped one
-    # would pass, so `always()` keeps the job from being skipped on cancellation
-    # and the `!cancelled()` in the second clause keeps a cancelled run from
-    # skipping it.
-    if: ${{ always() && (needs.pg-select.result != 'success' || (!cancelled() && needs.pg-select.outputs.mode != 'none')) }}
+    # skipped job counts as passed. Every other outcome runs this job: a failed,
+    # missing or cancelled selection runs everything, and so does a push to
+    # `main`, where pg-select is skipped. `always()` lets the job start after a
+    # needed job does not succeed. The second clause has no `!cancelled()`: with
+    # one, a run cancelled after a selection that chose files would make this
+    # job Skipped, and a skipped job passes, where a cancelled one blocks. A
+    # superseded run's pending pg-gate is cancelled by the concurrency group.
+    if: ${{ always() && (needs.pg-select.result != 'success' || needs.pg-select.outputs.mode != 'none') }}
 
     # A hang detector, not a budget: locally this is ~55s of tests on top of ~3s
     # of container start. It is set higher than fast-gate's 10 because `pg:up`
@@ -408,12 +410,11 @@ jobs:
       # off, and why the action majors are the latest ones.
       #
       # The duplication has a bound, and it is checked rather than assumed: this
-      # preamble appears in exactly four places (pg-select, both jobs here and
-      # backup.yml),
-      # it changed in all three in one commit (#31), and a mismatch between them
-      # is visible in a single `grep -rn 'uses:' .github/workflows`. That is a
-      # cheaper guarantee than a fourth file that can silently drift from what
-      # every job actually runs.
+      # preamble appears in exactly three places, the three jobs in this file
+      # (pg-select, fast-gate and pg-gate), and a mismatch between them is visible
+      # in a single `grep -rn 'uses:' .github/workflows`. That is a cheaper
+      # guarantee than a fourth file that can silently drift from what every job
+      # actually runs.
       - uses: actions/setup-node@v7
         with:
           node-version-file: package.json

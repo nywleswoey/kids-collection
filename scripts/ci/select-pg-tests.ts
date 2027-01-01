@@ -1,5 +1,6 @@
 // Chooses which Postgres test files pg-gate runs, for the pg-select job in
-// .github/workflows/ci.yml. Run by that job as `pnpm exec tsx`.
+// .github/workflows/ci.yml. Run by that job as `pnpm exec tsx`, on pull requests
+// only: the job is skipped on a push to main, and pg-gate then runs everything.
 //
 // The rule it serves: a database test is skipped only when the selection
 // succeeded and reached no Postgres test file. Any other outcome, including a
@@ -37,6 +38,9 @@ const FORCED_WHEN_DELETED_UNDER: readonly string[] = ["src/", "tests/", "tests-p
 const PG_TEST_FILE = /^tests-pg\/[\w.-]+\.pg\.test\.ts$/;
 
 export function forcedReason(file: ChangedFile): string | null {
+  // git quotes a path with a non-ASCII or control character, and vitest names
+  // the unquoted file, so neither side can match it: trust no quoted path.
+  if (file.path.startsWith('"')) return `quoted path ${file.path}`;
   if (FORCED_PATHS.some((re) => re.test(file.path))) return `forced path ${file.path}`;
   if (file.deleted && FORCED_WHEN_DELETED_UNDER.some((root) => file.path.startsWith(root))) {
     return `deleted or renamed ${file.path}`;
@@ -44,30 +48,19 @@ export function forcedReason(file: ChangedFile): string | null {
   return null;
 }
 
-// `git diff --name-status -M`: a rename deletes its old path and adds its new one.
+// `git diff --name-status --no-renames`: one path per line, a rename shown as a
+// delete and an add.
 export function parseNameStatus(text: string): ChangedFile[] {
   return text
     .split("\n")
     .filter((line) => line !== "")
-    .flatMap((line): ChangedFile[] => {
-      const [status = "", first = "", second = ""] = line.split("\t");
-      if (status.startsWith("R")) {
-        return [
-          { path: first, deleted: true },
-          { path: second, deleted: false },
-        ];
-      }
-      if (status.startsWith("C")) return [{ path: second, deleted: false }];
-      return [{ path: first, deleted: status.startsWith("D") }];
+    .map((line) => {
+      const [status = "", path = ""] = line.split("\t");
+      return { path, deleted: status.startsWith("D") };
     });
 }
 
-export function selectPg(input: {
-  event: string;
-  changed: ChangedFile[] | null;
-  listing: Listing;
-}): Selection {
-  if (input.event !== "pull_request") return { mode: "all", reason: "not a pull request" };
+export function selectPg(input: { changed: ChangedFile[] | null; listing: Listing }): Selection {
   if (input.changed === null) return { mode: "all", reason: "changed files unknown" };
   for (const file of input.changed) {
     const reason = forcedReason(file);
@@ -97,20 +90,17 @@ function git(args: string[]): string | null {
 }
 
 function main(): void {
-  const event = process.env.GITHUB_EVENT_NAME ?? "";
-  let changed: ChangedFile[] | null = null;
-  let listing: Listing = { ok: false, stdout: "" };
-  if (event === "pull_request") {
-    const diff = git(["diff", "--name-status", "-M", "HEAD^1", "HEAD"]);
-    changed = diff === null ? null : parseNameStatus(diff);
-    const vitest = spawnSync(
-      "pnpm",
-      ["exec", "vitest", "list", "--config", "vitest.pg.config.ts", "--changed", "HEAD^1", "--filesOnly"],
-      CAPTURE,
-    );
-    listing = { ok: vitest.status === 0, stdout: vitest.stdout ?? "" };
-  }
-  const selection = selectPg({ event, changed, listing });
+  const diff = git(["diff", "--name-status", "--no-renames", "HEAD^1", "HEAD"]);
+  const changed = diff === null ? null : parseNameStatus(diff);
+  const vitest = spawnSync(
+    "pnpm",
+    ["exec", "vitest", "list", "--config", "vitest.pg.config.ts", "--changed", "HEAD^1", "--filesOnly"],
+    CAPTURE,
+  );
+  const selection = selectPg({
+    changed,
+    listing: { ok: vitest.status === 0, stdout: vitest.stdout ?? "" },
+  });
 
   const reason =
     selection.mode === "all"
