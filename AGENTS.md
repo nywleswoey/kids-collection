@@ -15,7 +15,7 @@ holds the detail. Longer background lives in `docs/` and in each folder's
 | `src/seed/` | The offline seed and image pipeline the `scripts/` CLIs drive. Never imported by the app. | `src/seed/README.md` |
 | `src/db/` | Drizzle schema, migrations, and the store ports with `.fake.ts` / `.pg.ts` adapters. | `src/db/README.md` |
 | `src/lib/` | Small cross-cutting helpers: env, domain types, rng, signed tokens, server-action shape. | `src/lib/types.ts` |
-| `scripts/` | Offline CLIs: seed, contact-sheet, supergrok, theme-images, theme-picks, pokemon-anim, reconcile, backup. | `scripts/README.md` |
+| `scripts/` | Offline CLIs: seed, contact-sheet, supergrok, theme-images, theme-picks, pokemon-anim, reconcile, backup. `ci/` is CI's Postgres test selection (not a pnpm script). | `scripts/README.md` |
 | `tests/`, `tests-pg/`, `tests-live/` | Unit + property tests, dockerised Postgres tests, opt-in live provider tests. | `CONTRIBUTING.md` |
 | `seed-content/` | `cards.json` (the authored pool), `provenance.json`, review and drop folders. | `docs/NEW-THEME-RUNBOOK.md` |
 | `docs/` | Runbooks: new theme, image pipeline, restore, passkey cutover. | |

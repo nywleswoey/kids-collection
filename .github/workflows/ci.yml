@@ -36,11 +36,12 @@
 # `Product-Definition/technical-environment.md`, *Enforcement status*.
 #
 # No secrets, deliberately. The repository is public, and every gate below still
-# passes with the environment completely empty. There are exactly two `env:`
-# blocks in this file and neither is a credential: an obviously-fake `.invalid`
-# URL that `next build` only parses, and FC_NUM_RUNS, which makes the property
-# search deeper but never makes it possible. (pg-gate has no `env:` at all — its
-# connection details are committed in tests-pg/, and point at a throwaway
+# passes with the environment completely empty. There are three `env:` blocks
+# in this file and none is a credential: an obviously-fake `.invalid` URL that
+# `next build` only parses, FC_NUM_RUNS, which makes the property search deeper
+# but never makes it possible, and the pg-gate integration step's variables,
+# which only carry pg-select's result and the names of the files it chose. (The
+# pg connection details are committed in tests-pg/, and point at a throwaway
 # container this workflow starts.) A workflow that holds no secret cannot leak
 # one, which beats being careful with it. In particular NOTHING here may reach
 # the production database.
@@ -129,14 +130,16 @@ permissions:
   contents: read
 
 jobs:
-  # Each job id IS a check name branch protection will require (#24) — there are
-  # now TWO: `fast-gate` and `pg-gate`. Neither job has a `name:` key, so there
-  # is exactly one string per check to get right instead of two that can drift.
+  # Two job ids ARE check names branch protection requires (#24): `fast-gate`
+  # and `pg-gate`. Neither has a `name:` key, so there is exactly one string per
+  # check to get right instead of two that can drift. `pg-select` is the third
+  # job and is NOT required: it only decides what pg-gate runs, and a required
+  # check may only ever be one of the two above.
   #
-  # Renaming either job silently detaches the protection rule from the check it
-  # was protecting: the rule goes on waiting for a check that no longer reports,
-  # and the PR sits pending forever rather than failing loudly. Treat both names
-  # as published.
+  # Renaming fast-gate or pg-gate silently detaches the protection rule from the
+  # check it was protecting: the rule goes on waiting for a check that no longer
+  # reports, and the PR sits pending forever rather than failing loudly. Treat
+  # both names as published.
   fast-gate:
     runs-on: ubuntu-latest
 
@@ -378,12 +381,14 @@ jobs:
     runs-on: ubuntu-latest
     needs: pg-select
 
-    # Skipped only when pg-select succeeded and selected no file. Every other
-    # outcome runs this job: a failed or missing selection runs everything. The
-    # `!cancelled()` lets it run after pg-select fails. A skipped job is
-    # reported as Skipped, which branch protection accepts; nothing passes
-    # without running.
-    if: ${{ !cancelled() && !(needs.pg-select.result == 'success' && needs.pg-select.outputs.mode == 'none') }}
+    # Skipped only when pg-select succeeded and selected no file, because a
+    # skipped job counts as passed. Every other outcome runs this job: a failed
+    # or missing selection runs everything, and so does a run cancelled while
+    # pg-select is still going. A cancelled job blocks, where a skipped one
+    # would pass, so `always()` keeps the job from being skipped on cancellation
+    # and the `!cancelled()` in the second clause keeps a cancelled run from
+    # skipping it.
+    if: ${{ always() && (needs.pg-select.result != 'success' || (!cancelled() && needs.pg-select.outputs.mode != 'none')) }}
 
     # A hang detector, not a budget: locally this is ~55s of tests on top of ~3s
     # of container start. It is set higher than fast-gate's 10 because `pg:up`
@@ -403,7 +408,8 @@ jobs:
       # off, and why the action majors are the latest ones.
       #
       # The duplication has a bound, and it is checked rather than assumed: this
-      # preamble appears in exactly three places (both jobs here and backup.yml),
+      # preamble appears in exactly four places (pg-select, both jobs here and
+      # backup.yml),
       # it changed in all three in one commit (#31), and a mismatch between them
       # is visible in a single `grep -rn 'uses:' .github/workflows`. That is a
       # cheaper guarantee than a fourth file that can silently drift from what

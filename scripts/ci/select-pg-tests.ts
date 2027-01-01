@@ -5,7 +5,7 @@
 // succeeded and reached no Postgres test file. Any other outcome, including a
 // failed listing, unreadable output or a change that vitest cannot follow,
 // selects every file. Paths vitest's import graph cannot see are forced below.
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncOptionsWithStringEncoding } from "node:child_process";
 import { appendFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
@@ -85,8 +85,14 @@ export function selectPg(input: {
   return { mode: "some", files: lines };
 }
 
+// stderr passes through to the job log, so a selection that breaks for good says why.
+const CAPTURE: SpawnSyncOptionsWithStringEncoding = {
+  encoding: "utf8",
+  stdio: ["ignore", "pipe", "inherit"],
+};
+
 function git(args: string[]): string | null {
-  const result = spawnSync("git", args, { encoding: "utf8" });
+  const result = spawnSync("git", args, CAPTURE);
   return result.status === 0 ? result.stdout : null;
 }
 
@@ -100,7 +106,7 @@ function main(): void {
     const vitest = spawnSync(
       "pnpm",
       ["exec", "vitest", "list", "--config", "vitest.pg.config.ts", "--changed", "HEAD^1", "--filesOnly"],
-      { encoding: "utf8" },
+      CAPTURE,
     );
     listing = { ok: vitest.status === 0, stdout: vitest.stdout ?? "" };
   }

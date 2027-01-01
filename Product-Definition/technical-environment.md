@@ -440,16 +440,20 @@ service, and a fake has no cascades to get wrong. The `seed --sync` pruners now 
 ### CI/CD Gates
 
 **Required gates before merge**: `typecheck` + unit/PBT tests + `build` + integration tests
-(`pnpm test:pg`) — **all four on every pull request**, no path filtering. No code review (single
+(`pnpm test:pg`) — **all four on every pull request**; on a pull request the integration tests are
+narrowed to the Postgres test files the change reaches (see *Enforcement status*), and all of them run
+on every push to `main`. No code review (single
 developer). No security scanning. Lint and dead-code checks run in `fast-gate` (see below).
 
 **Enforcement status — enforced since 2026-08-09.** `.github/workflows/ci.yml` supplies the checks and
 **branch protection on `main` makes them binding**.
 
-- **The workflow**: two jobs on `pull_request` and on `push: main`. **`fast-gate`** runs `typecheck`,
+- **The workflow**: three jobs on `pull_request` and on `push: main`, the third, **`pg-select`**, deciding
+  what the second runs. **`fast-gate`** runs `typecheck`,
   `pnpm lint`, `pnpm knip`, `pnpm test` and `build` (**54–103s, mean 71**, measured before lint and knip
-  joined it); **`pg-gate`** runs `pnpm pg:up` and `pnpm test:pg`
-  against the Docker containers (**103–166s, mean 142**, and therefore the PR's critical path) — both
+  joined it); **`pg-gate`** runs `pnpm pg:up` and then the Postgres test files the change reaches, or all of
+  `pnpm test:pg` on a push to `main` or when `pg-select` does not succeed with a list
+  (**103–166s, mean 142** for a full run, and the PR's critical path when it runs in full) — both
   measured over all 16 successful runs of the current configuration, and both varying that widely on an
   unchanged tree purely from runner variation, so use the mean and expect the tail. Two jobs rather than one because `pg-gate`
   is CI's only dependency on something outside the repo (`local-neon-http-proxy`, a mutable tag in a
@@ -503,12 +507,13 @@ developer). No security scanning. Lint and dead-code checks run in `fast-gate` (
   added** — a suite that passes while running nothing is precisely the failure this section exists to
   prevent.
 
-**Why `test:pg` runs on *every* PR** — overriding the earlier rule of "when the persistence layer
-changes". A path-filtered job that is **skipped** never reports a conclusion, so as a *required* check it
-leaves the PR pending forever; the usual workaround, a same-named always-green companion job, is exactly
-the "something was checked" lie this document is trying to stop. The blanket rule costs ~2m20s per PR and
-removes the question entirely. The containers are the same `pnpm pg:up` a developer runs, on Postgres 17
-matching production's major (see *Test Types*).
+**Why `test:pg` is narrowed per PR by a job, not by a path filter.** A *workflow* that a path filter keeps
+from running never reports a conclusion, so as a *required* check it leaves the PR pending forever, and a
+same-named always-green companion job would be the "something was checked" lie this document exists to
+stop. GitHub does count a job skipped by its *own* `if` as passed. So `pg-gate` is skipped only when
+`pg-select` succeeded and chose no Postgres test file. A failed, missing or cancelled selection runs the
+whole suite, and so does every push to `main`. The containers are the same `pnpm pg:up` a developer runs,
+on Postgres 17 matching production's major (see *Test Types*).
 
 **Lint and dead code are clean gates.** ESLint (`eslint.config.mjs`) runs type-checked typescript-eslint
 rules over the whole project, and knip reports unused files, exports and dependencies. Both exit 0 on the
@@ -617,6 +622,7 @@ Full detail in `open-questions.md`.
 - **OQ-T-1** — `allowJs: true` meant the JavaScript prohibition was convention rather than mechanism.
   Closed on 2026-08-03 by setting `"allowJs": false`; `pnpm typecheck` passes clean.
 - **OQ-T-2** — CI gates were declared but not enforced, leaving the blocking PBT constraint resting on
-  developer discipline. **Closed on 2026-08-09**: `.github/workflows/ci.yml` runs all four gates on every
-  pull request and the `main protection` ruleset requires `fast-gate` and `pg-gate` to pass before merge.
+  developer discipline. **Closed on 2026-08-09**: `.github/workflows/ci.yml` runs the four gates on every
+  pull request, narrowing the integration tests per change (see *CI/CD Gates*), and the `main protection`
+  ruleset requires `fast-gate` and `pg-gate` to pass before merge.
   Full detail in *Testing → CI/CD Gates* above.

@@ -118,9 +118,10 @@ Last generated: 2026-08-03T11:16:45Z
 >
 > **The blocking PBT constraint is now mechanism, not discipline** — and at greater depth than a local
 > run: CI sets `FC_NUM_RUNS: 1000`, ten times fast-check's default, so a run explores ~100,000 cases
-> across 100 `fc.assert` sites. `pnpm test:pg` was moved to **every PR** rather than "when the persistence
-> layer changes", because a path-filtered job that is *skipped* never reports and would leave a required
-> check pending forever.
+> across 100 `fc.assert` sites. `pnpm test:pg` runs on **every PR** but only for the Postgres test files the change reaches, chosen by
+> the `pg-select` job, and all of it on every push to `main`. A path-filtered workflow that is skipped
+> never reports and would leave a required check pending forever, so the narrowing is a job condition:
+> a job skipped by its own `if` counts as passed, and only a successful empty selection skips it.
 >
 > **The bypass list is empty**, deliberately: a "repository admin" entry would have exempted 100% of the
 > humans the rule governs, which is the shape of non-enforcement this question was raised about. Proven to
